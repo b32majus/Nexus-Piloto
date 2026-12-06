@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://cima.aemps.es; object-src 'none'; base-uri 'self'; form-action 'self'">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hub Clínico — Estadísticas Farmacia</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="preload" href="vendor/inter/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="vendor/fontawesome/webfonts/fa-solid-900.woff2" as="font" type="font/woff2" crossorigin>
+    <style>@layer nx.vendor, nx.tokens, nx.base, nx.piezas, modulo; @import url("vendor/fontawesome/css/all.min.css?v=6.0.0-beta3") layer(nx.vendor);</style>
+    <link rel="stylesheet" href="css/nexus_tokens.css?v=20261125-ayuda">
+    <link rel="stylesheet" href="css/nexus_base.css?v=20261122-t7f">
+    <link rel="stylesheet" href="css/nexus_piezas.css?v=20261204-ning">
+    <link rel="stylesheet" href="css/nexus_paletas.css?v=20261125-pal">
+    <link rel="modulepreload" href="modules/nexus/piezas/nx-shell.js">
+    <link rel="modulepreload" href="modules/nexus/menus.js">
+    <link rel="modulepreload" href="modules/nexus/version.js">
+    <link rel="modulepreload" href="modules/nexus/avisos.js">
+    <link rel="modulepreload" href="modules/nexus/piezas/nx-aviso.js">
+    <link rel="stylesheet" href="style.css?v=20261124-t5">
+    <link rel="stylesheet" href="farmacia_style.css?v=20261124-h04">
+</head>
+<body class="nx-pagina">
+    <div class="nx-marco">
+<nx-shell modulo="farmacia" raiz="" pagina="farmacia_estadisticas.html">
+<p class="nx-profesional"><i class="fas fa-user-circle" aria-hidden="true"></i> <span id="currentProfessional">Profesional FH-01</span></p>
+<div class="nx-buscador" role="search">
+<div class="nx-campo">
+<label class="nx-campo__etiqueta" for="patientSearch">Buscar paciente</label>
+<input class="nx-campo__control" type="text" id="patientSearch" placeholder="Buscar paciente por CIP..." autocomplete="off">
+</div>
+<button type="button" class="nx-boton nx-boton--secundario nx-boton--icono hidden" id="clearPatientSearch" aria-label="Limpiar búsqueda"><i class="fas fa-times-circle" aria-hidden="true"></i></button>
+</div>
+<div class="db-status-indicator db-status-indicator--loaded" id="dbStatusIndicator" role="status" title="Fuente estadística en memoria">
+        <i class="fas fa-database db-status-indicator__icon" id="dbStatusIcon"></i>
+        <div class="db-status-indicator__text">
+            <span class="db-status-indicator__label" id="dbStatusLabel">Demo sintética</span>
+            <span class="db-status-indicator__time" id="dbStatusTime">Cargando...</span>
+        </div>
+    </div>
+<div class="catalog-sidebar-block catalog-sidebar-block--compact">
+        <div class="catalog-sidebar-header">
+            <i class="fas fa-pills"></i> Catálogo farmacológico
+            <i class="fas fa-info-circle catalog-sidebar-info" title="Búsqueda en CIMA en directo; si no responde, se usa el catálogo guardado." aria-label="Búsqueda en CIMA en directo; si no responde, se usa el catálogo guardado."></i>
+        </div>
+        <div class="catalog-sidebar-status" id="catalogSidebarStatus" data-catalog-status>CIMA en directo</div>
+        <p class="catalog-sidebar-note" id="catalogSidebarNote">Esperando detalles…</p>
+        <button type="button" id="sidebarLoadCatalog" class="btn btn-sm btn-outline catalog-sidebar-btn hidden" aria-hidden="true" tabindex="-1"><i class="fas fa-upload"></i> Cargar catálogo</button>
+        <input type="file" id="sidebarFileCatalog" class="hidden" accept=".xlsx,.xls">
+    </div>
+</nx-shell>
+<script type="module" async src="modules/nexus/piezas/nx-shell.js"></script>
+        <main class="nx-marco__contenido farmacia-paciente farmacia-paciente--estadisticas">
+            <nx-aviso tipo="aviso" role="note" data-solo-demo titulo="Demo Farmacia v0.3 — Datos sintéticos.">Prototipo funcional sin datos reales, sin integración JARA/SES/Farmatool y sin seguridad productiva.</nx-aviso>
+
+            <!-- 1. Header de página con resumen ejecutivo -->
+            <div class="stats-note stats-population-only" id="statsImportNotice" role="note"><i class="fas fa-info-circle" aria-hidden="true"></i> Demo sintética versionada. Datos inventados para evaluación; no usar en decisiones clínicas.</div>
+
+            <div>
+                <header class="nx-cabecera">
+                    <div>
+                        <p class="nx-cabecera__ruta">Farmacia Hospitalaria · Gestión</p>
+                        <h1 class="nx-cabecera__titulo">Estadísticas del servicio</h1>
+                        <p class="nx-cabecera__texto stats-population-only">Análisis poblacional filtrable de la cohorte de pacientes de Farmacia.</p>
+                        <p class="nx-cabecera__texto stats-population-only" id="executive-summary"><strong id="summary-pacientes">0</strong> pacientes · <strong id="summary-servicios">0</strong> servicios · <strong id="summary-patologias">0</strong> patologías · <strong id="summary-farmacos">0</strong> fármacos · <strong id="summary-ea">0</strong> con EA</p>
+                    </div>
+                    <div class="nx-campo nx-cabecera__paleta">
+                        <label class="nx-campo__etiqueta" for="selectorPaleta">Colores de los gráficos</label>
+                        <select class="nx-campo__control" id="selectorPaleta">
+                            <option value="nature">Nature (por defecto)</option>
+                            <option value="okabe">Okabe-Ito (daltonismo)</option>
+                            <option value="apagada">Apagada (Tol)</option>
+                            <option value="viridis">Viridis</option>
+                        </select>
+                    </div>
+                </header>
+                <div class="nx-acciones stats-population-only">
+                    <button type="button" class="nx-boton nx-boton--secundario" id="exportReportBtn"><i class="fas fa-download" aria-hidden="true"></i> Exportar cohorte CSV</button>
+                    <button type="button" class="nx-boton nx-boton--secundario nx-boton--icono stats-hero-notify" id="notifyBtn" aria-label="Notificaciones"><i class="fas fa-bell" aria-hidden="true"></i> <span class="stats-hero-notify-badge" id="notifyBadge">0</span></button>
+                </div>
+            </div>
+
+            <!-- Vistas: análisis poblacional / informes (#576) -->
+            <section class="stats-view-switcher-section" id="stats-view-switcher-section">
+                <div class="stats-view-switcher" role="group" aria-label="Vistas de Estadísticas">
+                    <button type="button" class="nx-boton nx-boton--secundario stats-view-btn" id="population-view-btn" aria-pressed="true"><i class="fas fa-users" aria-hidden="true"></i> Análisis poblacional</button>
+                    <button type="button" class="nx-boton nx-boton--secundario stats-view-btn" id="informes-view-btn" aria-pressed="false"><i class="fas fa-file-excel" aria-hidden="true"></i> Informes</button>
+                </div>
+            </section>
+
+            <!-- Informes (#576/#579, entrada neutral #594): superficie separada
+                 del análisis poblacional. Entrada neutral — ningún informe
+                 seleccionado ni calculado hasta confirmar con «Ver reporte».
+                 Selección progresiva Fármaco → Tipo de reporte → Período →
+                 «Ver reporte»; cada fármaco expone su único tipo soportado y
+                 los periodos se enumeran desde los modelos vivos. -->
+            <section id="informes-section" class="nx-tarjeta informes-section" aria-labelledby="informes-title">
+                <div class="informes-header">
+                    <div>
+                        <h2 class="nx-tarjeta__titulo" id="informes-title"><span id="informes-title-text">Reportes farmacéuticos</span></h2>
+                        <p class="informes-subtitle" id="informes-subtitle">Entrada neutral: seleccione fármaco, tipo de reporte y período y pulse «Ver reporte». Informes de demostración calculados exclusivamente desde fixtures sintéticos dedicados.</p>
+                    </div>
+                    <div class="informes-controls">
+                        <label for="informes-drug-select" class="informes-quarter-label">Fármaco</label>
+                        <select id="informes-drug-select" class="informes-quarter-select" aria-label="Seleccionar fármaco">
+                            <option value="" selected>Seleccionar fármaco…</option>
+                            <option value="cosentyx">Cosentyx</option>
+                            <option value="kisqali">Kisqali</option>
+                        </select>
+                        <label for="informes-report-select" class="informes-quarter-label">Tipo de reporte</label>
+                        <select id="informes-report-select" class="informes-quarter-select" aria-label="Seleccionar tipo de reporte" disabled>
+                            <option value="" selected>Seleccionar tipo…</option>
+                        </select>
+                        <span id="informes-cosentyx-controls" class="informes-report-controls" hidden>
+                            <label for="informes-quarter-select" class="informes-quarter-label">Trimestre</label>
+                            <select id="informes-quarter-select" class="informes-quarter-select"></select>
+                            <button type="button" class="nx-boton nx-boton--principal" id="informes-download-xlsx" disabled><i class="fas fa-download" aria-hidden="true"></i> Descargar Excel</button>
+                        </span>
+                        <span id="informes-kisqali-controls" class="informes-report-controls" hidden>
+                            <label for="kisqali-mode-select" class="informes-quarter-label">Ventana</label>
+                            <select id="kisqali-mode-select" class="informes-quarter-select" aria-label="Modo de ventana">
+                                <option value="mensual" selected>Mensual</option>
+                                <option value="trimestral">Trimestral</option>
+                                <option value="anual">Anual</option>
+                                <option value="historico">Histórico</option>
+                            </select>
+                            <label for="kisqali-period-select" class="informes-quarter-label" id="kisqali-period-label">Periodo</label>
+                            <select id="kisqali-period-select" class="informes-quarter-select" aria-label="Periodo seleccionado"></select>
+                            <button type="button" class="nx-boton nx-boton--principal" id="kisqali-download-xlsx" disabled><i class="fas fa-download" aria-hidden="true"></i> Descargar Excel</button>
+                        </span>
+                        <button type="button" class="nx-boton nx-boton--principal" id="informes-view-report" disabled>Ver reporte</button>
+                    </div>
+                </div>
+                <p class="informes-notice" id="informes-synthetic-notice" data-solo-demo role="note"><i class="fas fa-flask" aria-hidden="true"></i> Datos sintéticos específicos del informe</p>
+                <!-- Informe trimestral Cosentyx (#576): panel tras confirmar.
+                     T3 #596 composición ejecutiva: seis categorías desde el
+                     modelo + único enfatizado con nota explicativa, línea de
+                     trimestre y detalle progresivo colapsado de seis columnas
+                     exactas. Re-proyección visual del mismo informe calculado;
+                     sin semántica nueva. -->
+                <div id="informes-cosentyx-panel" class="informes-report-panel" hidden>
+                    <p class="informes-period-line">Trimestre: <strong id="informes-period"></strong></p>
+                    <div class="informes-kpi-grid" id="informes-kpis" aria-live="polite"></div>
+                    <button type="button" class="nx-boton nx-boton--secundario cosentyx-detail-toggle" id="informes-detail-toggle" aria-expanded="false" aria-controls="informes-detail-panel">Ver detalle</button>
+                    <div id="informes-detail-panel" hidden>
+                        <div class="nx-tabla-marco cosentyx-detail-scroll" role="region" aria-label="Detalle del informe" tabindex="0">
+                            <table id="informes-detail-table" class="nx-tabla">
+<caption class="nx-solo-lector">Detalle del informe del fármaco</caption>
+                                <thead></thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                        <p class="informes-detail-scroll-hint" id="informes-detail-scroll-hint">Desplaza la tabla horizontalmente para ver Estado actual y Motivo registrado →</p>
+                    </div>
+                </div>
+                <!-- Informe de utilización y dosis — Kisqali (#579): panel de reporte.
+                     Cálculo exclusivamente desde dosis y ciclos explícitamente
+                     registrados en el fixture sintético; no implica consumo,
+                     adherencia ni dispensación real. -->
+                <div id="informes-kisqali-panel" class="informes-report-panel" hidden>
+                    <p class="informes-period-line">Ventana: <strong id="kisqali-window-label"></strong></p>
+                    <!-- T2 #595 composición ejecutiva: dos KPI héroes + barras
+                         de dosis de cierre + métrica secundaria + detalle
+                         progresivo colapsado. Re-proyección visual del mismo
+                         informe calculado; sin semántica nueva. -->
+                    <div class="kisqali-hero-grid" id="kisqali-kpis" aria-live="polite"></div>
+                    <p class="kisqali-regimen-note" id="kisqali-regimen-note">Estadística de dosis de régimen ponderada por ciclos evaluables (unidad: mg). Calculada exclusivamente a partir de dosis explícitamente registradas; no representa consumo, dispensación ni adherencia.</p>
+                    <section class="kisqali-closing" aria-labelledby="kisqali-closing-title">
+                        <h3 class="kisqali-closing-title" id="kisqali-closing-title">Distribución de dosis de cierre</h3>
+                        <div class="kisqali-bars" id="kisqali-closing-bars"></div>
+                        <p class="kisqali-closing-note" id="kisqali-closing-note"></p>
+                    </section>
+                    <p class="kisqali-secondary" id="kisqali-secondary"></p>
+                    <button type="button" class="nx-boton nx-boton--secundario kisqali-detail-toggle" id="kisqali-detail-toggle" aria-expanded="false" aria-controls="kisqali-detail-panel">Ver detalle</button>
+                    <div id="kisqali-detail-panel" hidden>
+                        <div class="nx-tabla-marco kisqali-detail-scroll" role="region" aria-label="Pacientes del informe de Kisqali" tabindex="0">
+                            <table id="kisqali-patients-table" class="nx-tabla">
+<caption class="nx-solo-lector">Pacientes del informe de Kisqali</caption>
+                                <thead></thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 2. 6 KPI cards ejecutivas -->
+            <section class="stats-kpi-section stats-population-only" id="kpi-section">
+                <div class="nx-cifras" id="kpi-grid" role="region" aria-label="Resumen de la cohorte"></div>
+            </section>
+
+            <!-- 3. Filtros rápidos (siempre visibles, dropdowns compactos) -->
+            <section class="stats-quick-filters-section stats-population-only" id="quick-filters-section">
+                <div class="stats-quick-filters-row">
+                    <div class="nx-campo stats-quick-filter-group">
+                        <label for="qf-servicio" class="nx-campo__etiqueta stats-quick-filter-label">Servicio</label>
+                        <select id="qf-servicio" class="nx-campo__control stats-quick-filter-select" data-quick-filter="servicio">
+                            <option value="">Todos</option>
+                        </select>
+                    </div>
+                    <div class="nx-campo stats-quick-filter-group">
+                        <label for="qf-patologia" class="nx-campo__etiqueta stats-quick-filter-label">Patología</label>
+                        <select id="qf-patologia" class="nx-campo__control stats-quick-filter-select" data-quick-filter="patologia">
+                            <option value="">Todas</option>
+                        </select>
+                    </div>
+                    <div class="nx-campo stats-quick-filter-group">
+                        <label for="qf-farmaco" class="nx-campo__etiqueta stats-quick-filter-label">Fármaco</label>
+                        <select id="qf-farmaco" class="nx-campo__control stats-quick-filter-select" data-quick-filter="farmaco">
+                            <option value="">Todos</option>
+                        </select>
+                    </div>
+                    <div class="nx-campo stats-quick-filter-group">
+                        <label for="qf-estado" class="nx-campo__etiqueta stats-quick-filter-label">Estado seguimiento</label>
+                        <select id="qf-estado" class="nx-campo__control stats-quick-filter-select" data-quick-filter="estado">
+                            <option value="">Todos</option>
+                        </select>
+                    </div>
+                    <div class="nx-campo stats-quick-filter-group">
+                        <label for="qf-validacion" class="nx-campo__etiqueta stats-quick-filter-label">Validación</label>
+                        <select id="qf-validacion" class="nx-campo__control stats-quick-filter-select" data-quick-filter="validacion">
+                            <option value="">Todas</option>
+                        </select>
+                    </div>
+                    <div class="nx-campo stats-quick-filter-group">
+                        <label for="qf-ea" class="nx-campo__etiqueta stats-quick-filter-label">Eventos adversos</label>
+                        <select id="qf-ea" class="nx-campo__control stats-quick-filter-select" data-quick-filter="ea">
+                            <option value="">Todos</option>
+                        </select>
+                    </div>
+                    <div class="nx-campo stats-quick-filter-group">
+                        <label for="qf-adherencia" class="nx-campo__etiqueta stats-quick-filter-label">Adherencia</label>
+                        <select id="qf-adherencia" class="nx-campo__control stats-quick-filter-select" data-quick-filter="adherencia">
+                            <option value="">Todas</option>
+                        </select>
+                    </div>
+                    <div class="nx-campo stats-quick-filter-group">
+                        <label for="qf-principio" class="nx-campo__etiqueta stats-quick-filter-label">Principio activo registrado</label>
+                        <select id="qf-principio" class="nx-campo__control stats-quick-filter-select" data-quick-filter="principio">
+                            <option value="">Todos</option>
+                        </select>
+                    </div>
+                    <div class="nx-campo stats-quick-filter-group">
+                        <label for="qf-ea_sospechoso" class="nx-campo__etiqueta stats-quick-filter-label">Sospechoso de EA</label>
+                        <select id="qf-ea_sospechoso" class="nx-campo__control stats-quick-filter-select" data-quick-filter="ea_sospechoso">
+                            <option value="">Todos</option>
+                        </select>
+                    </div>
+                    <div class="nx-campo stats-quick-filter-group">
+                        <label for="qf-ea_metodo" class="nx-campo__etiqueta stats-quick-filter-label">Método de causalidad</label>
+                        <select id="qf-ea_metodo" class="nx-campo__control stats-quick-filter-select" data-quick-filter="ea_metodo">
+                            <option value="">Todos</option>
+                        </select>
+                    </div>
+                    <div class="nx-campo stats-quick-filter-group">
+                        <label for="qf-movimiento" class="nx-campo__etiqueta stats-quick-filter-label">Movimiento terapéutico registrado</label>
+                        <select id="qf-movimiento" class="nx-campo__control stats-quick-filter-select" data-quick-filter="movimiento">
+                            <option value="">Todos</option>
+                        </select>
+                    </div>
+                    <div class="nx-campo stats-quick-filter-group">
+                        <label for="qf-concurrentes" class="nx-campo__etiqueta stats-quick-filter-label">Líneas activas</label>
+                        <select id="qf-concurrentes" class="nx-campo__control stats-quick-filter-select" data-quick-filter="concurrentes">
+                            <option value="">Todas</option>
+                        </select>
+                    </div>
+                    <div class="nx-campo stats-quick-filter-group">
+                        <label for="qf-desde" class="nx-campo__etiqueta stats-quick-filter-label">Desde</label>
+                        <input type="date" id="qf-desde" class="nx-campo__control stats-quick-filter-select" data-quick-filter="desde">
+                    </div>
+                    <div class="nx-campo stats-quick-filter-group">
+                        <label for="qf-hasta" class="nx-campo__etiqueta stats-quick-filter-label">Hasta</label>
+                        <input type="date" id="qf-hasta" class="nx-campo__control stats-quick-filter-select" data-quick-filter="hasta">
+                    </div>
+                    <div class="nx-campo stats-quick-filter-group">
+                        <label for="qf-dosis" class="nx-campo__etiqueta stats-quick-filter-label">Dosis</label>
+                        <select id="qf-dosis" class="nx-campo__control stats-quick-filter-select" data-quick-filter="dosis">
+                            <option value="">Todas</option>
+                        </select>
+                    </div>
+                    <div class="nx-campo stats-quick-filter-group">
+                        <label for="qf-via" class="nx-campo__etiqueta stats-quick-filter-label">Vía</label>
+                        <select id="qf-via" class="nx-campo__control stats-quick-filter-select" data-quick-filter="via">
+                            <option value="">Todas</option>
+                        </select>
+                    </div>
+                    <div class="nx-campo stats-quick-filter-group">
+                        <label for="qf-pauta" class="nx-campo__etiqueta stats-quick-filter-label">Pauta</label>
+                        <select id="qf-pauta" class="nx-campo__control stats-quick-filter-select" data-quick-filter="pauta">
+                            <option value="">Todas</option>
+                        </select>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 4. Chips de cohorte actual / filtros activos -->
+            <section class="stats-cohort-section stats-population-only" id="cohort-section">
+                <div class="stats-cohort-header">
+                    <div class="stats-cohort-label">
+                        <i class="fas fa-users"></i> Cohorte actual:
+                        <span class="stats-cohort-pills" id="cohort-pills"></span>
+                    </div>
+                    <button type="button" class="nx-boton nx-boton--secundario nx-boton--pequeno" id="clear-quick-filters"><i class="fas fa-eraser"></i> Limpiar filtros</button>
+                </div>
+                <div id="filter-result-count" class="filter-result-count"></div>
+            </section>
+
+            <!-- 6. 4 bloques de gráficos agrupados por pregunta analítica -->
+            <section class="stats-charts-section stats-population-only" id="charts-section">
+                <div class="stats-charts-grid" id="charts-grid">
+                    <article class="nx-tarjeta stats-chart-block" id="chart-block-quienes">
+                        <header class="nx-tarjeta__cabecera"><h3 class="nx-tarjeta__titulo stats-chart-block-title">¿Quiénes son?</h3></header>
+                        <div class="nx-tarjeta__cuerpo stats-chart-block-content" id="chart-quienes-content"></div>
+                    </article>
+                    <article class="nx-tarjeta stats-chart-block" id="chart-block-tratamiento">
+                        <header class="nx-tarjeta__cabecera"><h3 class="nx-tarjeta__titulo stats-chart-block-title">¿Qué tratamiento reciben?</h3></header>
+                        <div class="nx-tarjeta__cuerpo stats-chart-block-content" id="chart-tratamiento-content"></div>
+                    </article>
+                    <article class="nx-tarjeta stats-chart-block" id="chart-block-evolucion">
+                        <header class="nx-tarjeta__cabecera"><h3 class="nx-tarjeta__titulo stats-chart-block-title">¿Cómo evolucionan?</h3></header>
+                        <div class="nx-tarjeta__cuerpo stats-chart-block-content" id="chart-evolucion-content"></div>
+                    </article>
+                    <article class="nx-tarjeta stats-chart-block" id="chart-block-riesgos">
+                        <header class="nx-tarjeta__cabecera"><h3 class="nx-tarjeta__titulo stats-chart-block-title">¿Qué riesgos aparecen?</h3></header>
+                        <div class="nx-tarjeta__cuerpo stats-chart-block-content" id="chart-riesgos-content"></div>
+                    </article>
+                </div>
+            </section>
+
+            <!-- 9. Estado vacío elegante -->
+            <section id="no-results-message" class="hidden stats-population-only">
+                <div class="stats-empty-state">
+                    <div class="stats-empty-state-icon">
+                        <i class="fas fa-search" aria-hidden="true"></i>
+                    </div>
+                    <h3 class="stats-empty-state-title">No hay pacientes que coincidan con los filtros aplicados</h3>
+                    <p class="stats-empty-state-desc">Ajuste los criterios o limpie los filtros para ver todos los pacientes.</p>
+                    <button type="button" class="nx-boton nx-boton--principal" id="empty-clear-filters"><i class="fas fa-eraser"></i> Limpiar filtros</button>
+                </div>
+            </section>
+
+            <!-- 7. Tabla de pacientes filtrados -->
+            <section id="patients-table-section" class="nx-tarjeta stats-table-section stats-population-only">
+                <div class="stats-table-header">
+                    <h2 class="nx-tarjeta__titulo stats-table-title">Pacientes incluidos en la cohorte filtrada</h2>
+                    <button type="button" class="nx-boton nx-boton--secundario nx-boton--pequeno" id="customizeColumnsBtn"><i class="fas fa-columns"></i> Personalizar columnas</button>
+                </div>
+                <div class="nx-tabla-marco" role="region" aria-label="Pacientes de la cohorte filtrada" tabindex="0">
+                    <table id="patients-table" class="nx-tabla">
+<caption class="nx-solo-lector">Pacientes incluidos en la cohorte filtrada</caption>
+                        <thead></thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+                <div id="table-pagination" class="table-pagination"></div>
+            </section>
+
+            <!-- 8. Aviso demo/sintético -->
+            <section class="stats-demo-footer" data-solo-demo>
+                <div class="stats-demo-footer-content">
+                    <i class="fas fa-info-circle" aria-hidden="true"></i>
+                    <span>Datos demo/sintéticos — no usar para decisiones clínicas.</span>
+                </div>
+            </section>
+        </main>
+    </div>
+    <script src="modules/paletaGraficos.js?v=20261125-pal" defer></script>
+    <script type="module" src="scripts/farmacia_pautas_catalog.js?v=20261125-xl"></script>
+    <script defer src="scripts/farmacia_modo.js"></script>
+    <script src="modules/catalogoFarmacos.js?v=20261205-uno" defer></script>
+    <script type="module" src="scripts/farmacia_common.js?v=20261205-uno"></script>
+    <script type="module" src="scripts/farmacia_statistics_cohort.js?v=20260806-raw-statistics-r1"></script>
+    <script type="module" src="scripts/farmacia_statistics_handoff.js?v=20260806-raw-statistics-r1"></script>
+    <script type="module" src="scripts/farmacia_patient_read_contract_v2.js?v=20260806-patient-read-facade-r1"></script>
+    <script type="module" src="scripts/farmacia_patient_read_facade_v2.js?v=20260806-patient-read-facade-r1"></script>
+    <script type="module" src="scripts/farmacia_estadisticas.js?v=20261123-t7e"></script>
+    <script src="modules/cargadorExcel.js?v=20261125-xl" defer></script>
+    <script type="module" src="scripts/farmacia_cosentyx_informe_fixture.js?v=20261007-cosentyx-576-r1"></script>
+    <script type="module" src="scripts/farmacia_cosentyx_informe_model.js?v=20261007-cosentyx-576-r1"></script>
+    <script type="module" src="scripts/farmacia_kisqali_informe_fixture.js?v=20261007-kisqali-579-r1"></script>
+    <script type="module" src="scripts/farmacia_kisqali_informe_model.js?v=20261007-kisqali-579-r1"></script>
+    <script type="module" src="scripts/farmacia_estadisticas_informes.js?v=20261125-xl"></script>
+</body>
+</html>

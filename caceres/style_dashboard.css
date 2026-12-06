@@ -1,0 +1,1054 @@
+@layer nx.vendor, nx.tokens, nx.base, nx.piezas, modulo;
+@layer modulo {
+/* ============================================
+   DASHBOARD DE PACIENTE INDIVIDUAL - PREMIUM
+   Hub Clínico Reumatología v2.0
+   ============================================ */
+
+/* === VARIABLES CSS - SISTEMA DE COLORES === */
+:root {
+    /* Colores de Estado Clínico (semánticos) */
+    --color-remission: var(--nx-color-ok);
+    --color-remission-light: var(--nx-color-sobre-principal);
+    --color-remission-dark: var(--nx-color-ok);
+
+    --color-low-activity: var(--nx-color-info);
+    --color-low-activity-light: var(--nx-color-sobre-principal);
+    --color-low-activity-dark: var(--nx-color-info);
+
+    --color-moderate: var(--nx-color-aviso);
+    --color-moderate-light: var(--nx-color-sobre-principal);
+    --color-moderate-dark: var(--nx-color-aviso);
+
+    --color-high-activity: var(--nx-color-error);
+    --color-high-activity-light: var(--nx-color-sobre-principal);
+    --color-high-activity-dark: var(--nx-color-error);
+
+    /* Colores de Tratamiento */
+    --color-biologic: var(--nx-color-principal);
+    --color-biologic-light: var(--nx-color-sobre-principal);
+    --color-fame: var(--nx-color-info);
+    --color-fame-light: var(--nx-color-sobre-principal);
+    --color-systemic: var(--nx-color-error);
+    --color-systemic-light: var(--nx-color-sobre-principal);
+    --color-other-treatment: var(--nx-color-texto-suave);
+    --color-other-treatment-light: var(--nx-color-sobre-principal);
+
+    /* Colores de UI */
+    --color-primary: var(--nx-color-modulo-texto);
+    --color-primary-hover: var(--nx-color-modulo-texto);
+    --color-primary-light: var(--nx-color-sobre-principal);
+    --color-secondary: var(--nx-color-texto-suave);
+    --color-secondary-hover: var(--nx-color-texto-suave);
+    --color-secondary-light: var(--nx-color-sobre-principal);
+
+    /* Fondos y Superficies */
+    --color-background: var(--nx-color-fondo);
+    --color-card: var(--nx-color-superficie);
+    --color-card-hover: var(--nx-color-fondo);
+    --color-border: var(--nx-color-borde);
+    --color-border-light: var(--nx-color-borde);
+
+    /* Texto */
+    --color-text: var(--nx-color-texto);
+    --color-text-secondary: var(--nx-color-texto-suave);
+    --color-text-muted: var(--nx-color-texto-suave);
+
+    /* Estados */
+    --color-success: var(--nx-color-ok);
+    --color-warning: var(--nx-color-aviso);
+    --color-error: var(--nx-color-error);
+    --color-info: var(--nx-color-info);
+
+    /* Sombras */
+    --shadow-sm: 0 1px 2px 0 color-mix(in srgb, var(--nx-color-texto) 5%, transparent);
+    --shadow-md: 0 4px 6px -1px color-mix(in srgb, var(--nx-color-texto) 10%, transparent), 0 2px 4px -2px color-mix(in srgb, var(--nx-color-texto) 10%, transparent);
+    --shadow-lg: 0 10px 15px -3px color-mix(in srgb, var(--nx-color-texto) 10%, transparent), 0 4px 6px -4px color-mix(in srgb, var(--nx-color-texto) 10%, transparent);
+    --shadow-xl: 0 20px 25px -5px color-mix(in srgb, var(--nx-color-texto) 10%, transparent), 0 8px 10px -6px color-mix(in srgb, var(--nx-color-texto) 10%, transparent);
+
+    /* Transiciones */
+    --transition-fast: 150ms ease;
+    --transition-normal: 250ms ease;
+    --transition-slow: 350ms ease;
+
+    /* Bordes */
+    --radius-sm: 4px;
+    --radius-md: 8px;
+    --radius-lg: 12px;
+    --radius-xl: 16px;
+    --radius-full: 9999px;
+
+    /* Espaciado */
+    --spacing-xs: 4px;
+    --spacing-sm: 8px;
+    --spacing-md: 16px;
+    --spacing-lg: 24px;
+    --spacing-xl: 32px;
+    --spacing-2xl: 48px;
+}
+
+/* === LAYOUT PRINCIPAL === */
+.nx-marco__contenido.dashboard-paciente {
+    padding: var(--spacing-xl);
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-lg);
+    background-color: var(--color-background);
+    min-height: 100vh;
+}
+
+/* === HEADER PREMIUM DEL PACIENTE === */
+.patient-header-card {
+    background: linear-gradient(135deg, var(--color-card) 0%, var(--color-background) 100%);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-lg);
+    border: 1px solid var(--color-border-light);
+    padding: var(--spacing-xl);
+    margin-bottom: var(--spacing-md);
+}
+
+.patient-header-main {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-lg);
+    flex-wrap: wrap;
+}
+
+.patient-avatar {
+    width: 80px;
+    height: 80px;
+    background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-hover) 100%);
+    border-radius: var(--radius-full);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-shadow: var(--shadow-md);
+}
+
+.patient-avatar i {
+    font-size: 2.5rem;
+    color: var(--nx-color-sobre-principal);
+}
+
+.patient-info {
+    flex: 1;
+    min-width: 200px;
+}
+
+.patient-id-badge {
+    display: inline-block;
+    background: var(--color-primary-light);
+    color: var(--color-primary);
+    padding: 4px 12px;
+    border-radius: var(--radius-full);
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin-bottom: var(--spacing-xs);
+    letter-spacing: 0.5px;
+}
+
+.patient-name {
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: var(--color-text);
+    margin: 0 0 var(--spacing-sm) 0;
+    line-height: 1.2;
+}
+
+.patient-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-md);
+    color: var(--color-text-secondary);
+    font-size: 0.95rem;
+}
+
+.patient-meta span {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-xs);
+}
+
+.patient-meta i {
+    color: var(--color-text-muted);
+    font-size: 0.9rem;
+}
+
+.patient-status-badge {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+    padding: 10px 20px;
+    border-radius: var(--radius-full);
+    font-weight: 600;
+    font-size: 0.95rem;
+    background: var(--color-remission-light);
+    color: var(--color-remission-dark);
+    box-shadow: var(--shadow-sm);
+}
+
+.patient-status-badge .status-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: var(--radius-full);
+    background: var(--color-remission);
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+}
+
+.patient-status-badge--active {
+    background: var(--color-high-activity-light);
+    color: var(--color-high-activity-dark);
+}
+
+.patient-status-badge--active .status-dot {
+    background: var(--color-high-activity);
+}
+
+.patient-status-badge--moderate {
+    background: var(--color-moderate-light);
+    color: var(--color-moderate-dark);
+}
+
+.patient-status-badge--moderate .status-dot {
+    background: var(--color-moderate);
+}
+
+.patient-status-badge--low {
+    background: var(--color-low-activity-light);
+    color: var(--color-low-activity-dark);
+}
+
+.patient-status-badge--low .status-dot {
+    background: var(--color-low-activity);
+}
+
+.patient-header-actions {
+    display: flex;
+    gap: var(--spacing-md);
+    margin-top: var(--spacing-lg);
+    padding-top: var(--spacing-lg);
+    border-top: 1px solid var(--color-border-light);
+    flex-wrap: wrap;
+}
+
+/* === BOTONES === */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--spacing-sm);
+    padding: 12px 24px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    border-radius: var(--radius-md);
+    border: none;
+    cursor: pointer;
+    transition: all var(--transition-fast);
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-hover) 100%);
+    color: var(--nx-color-sobre-principal);
+    box-shadow: 0 2px 4px color-mix(in srgb, var(--nx-color-info) 30%, transparent);
+}
+
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px color-mix(in srgb, var(--nx-color-info) 40%, transparent);
+}
+
+.btn-secondary {
+    background: var(--color-secondary-light);
+    color: var(--color-text);
+    border: 1px solid var(--color-border);
+}
+
+.btn-secondary:hover {
+    background: var(--color-border);
+    border-color: var(--color-secondary);
+}
+
+.btn-sm {
+    padding: 8px 16px;
+    font-size: 0.85rem;
+}
+
+/* === KPIs DEL PACIENTE === */
+.patient-kpis {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: var(--spacing-md);
+    margin-bottom: var(--spacing-md);
+}
+
+.kpi-card {
+    background: var(--color-card);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+    padding: var(--spacing-lg);
+    text-align: center;
+    border: 1px solid var(--color-border-light);
+    position: relative;
+    overflow: hidden;
+    transition: all var(--transition-normal);
+}
+
+.kpi-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-lg);
+}
+
+.kpi-icon {
+    width: 48px;
+    height: 48px;
+    margin: 0 auto var(--spacing-sm);
+    background: var(--color-secondary-light);
+    border-radius: var(--radius-lg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+    color: var(--color-secondary);
+}
+
+.kpi-card--success .kpi-icon {
+    background: var(--color-remission-light);
+    color: var(--color-remission);
+}
+
+.kpi-card--warning .kpi-icon {
+    background: var(--color-moderate-light);
+    color: var(--color-moderate);
+}
+
+.kpi-card--danger .kpi-icon {
+    background: var(--color-high-activity-light);
+    color: var(--color-high-activity);
+}
+
+.kpi-card--info .kpi-icon {
+    background: var(--color-low-activity-light);
+    color: var(--color-low-activity);
+}
+
+.kpi-card--biologic .kpi-icon { background: var(--nx-color-superficie-suave); color: var(--nx-color-reuma-texto); }
+
+/* H-25: el nombre del fármaco ocupa la tarjeta entera: tamaño menor y salto de línea, sin recorte */
+.kpi-card .kpi-value-small {
+    font-size: 1.05rem;
+    overflow-wrap: break-word;
+}
+
+.kpi-value {
+    display: block;
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--color-text);
+    line-height: 1.2;
+}
+
+.kpi-label {
+    display: block;
+    font-size: 0.85rem;
+    color: var(--color-text-muted);
+    margin-top: var(--spacing-xs);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.kpi-status {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: var(--radius-full);
+    margin-top: var(--spacing-sm);
+    background: var(--color-secondary-light);
+    color: var(--color-secondary);
+}
+
+.kpi-threshold {
+    display: block;
+    font-size: 0.62rem;
+    color: color-mix(in srgb, var(--nx-color-sobre-principal) 45%, transparent);
+    text-align: center;
+    margin-top: 4px;
+    line-height: 1.3;
+    letter-spacing: 0.01em;
+    min-height: 0.8em;
+}
+
+.kpi-card--success .kpi-threshold,
+.kpi-card--warning .kpi-threshold,
+.kpi-card--danger .kpi-threshold,
+.kpi-card--info .kpi-threshold {
+    color: color-mix(in srgb, var(--nx-color-sobre-principal) 50%, transparent);
+}
+
+.kpi-card--success .kpi-status {
+    background: var(--color-remission-light);
+    color: var(--color-remission-dark);
+}
+
+.kpi-card--warning .kpi-status {
+    background: var(--color-moderate-light);
+    color: var(--color-moderate-dark);
+}
+
+.kpi-card--danger .kpi-status {
+    background: var(--color-high-activity-light);
+    color: var(--color-high-activity-dark);
+}
+
+/* === GRID DE TARJETAS === */
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: var(--spacing-lg);
+}
+
+/* === TARJETAS PREMIUM === */
+.dashboard-card {
+    background-color: var(--color-card);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+    border: 1px solid var(--color-border-light);
+    padding: var(--spacing-lg);
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow: hidden;
+    transition: all var(--transition-normal);
+}
+
+:is(.dashboard-card, .nx-tarjeta):has(.custom-select) {
+    overflow: visible;
+}
+
+.dashboard-card:hover {
+    box-shadow: var(--shadow-lg);
+}
+
+/* Variantes de tarjetas */
+
+.card-title {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--color-text);
+    margin-bottom: var(--spacing-md);
+    padding-bottom: var(--spacing-sm);
+    border-bottom: 1px solid var(--color-border-light);
+}
+
+.card-title i {
+    width: 32px;
+    height: 32px;
+    background: var(--color-primary-light);
+    color: var(--color-primary);
+    border-radius: var(--radius-md);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.9rem;
+}
+
+.card-content {
+    flex-grow: 1;
+}
+
+.card-content ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.card-content ul li {
+    padding: 8px 0;
+    color: var(--color-text-secondary);
+    font-size: 0.95rem;
+    border-bottom: 1px solid var(--color-border-light);
+}
+
+.card-content ul li:last-child {
+    border-bottom: none;
+}
+
+.card-content ul li strong {
+    color: var(--color-text);
+    font-weight: 500;
+}
+
+/* === BIOMARCADORES === */
+.biomarker-item {
+    display: flex;
+    align-items: center;
+    padding: 10px 0 !important;
+    font-size: 0.95rem;
+}
+
+.biomarker-item i {
+    width: 28px;
+    height: 28px;
+    background: var(--color-secondary-light);
+    border-radius: var(--radius-md);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: var(--spacing-sm);
+    font-size: 0.85rem;
+    color: var(--color-secondary);
+}
+
+.biomarker-item .positive {
+    color: var(--color-remission);
+    font-weight: 600;
+}
+
+.biomarker-item .positive ~ i,
+.biomarker-item:has(.positive) i {
+    background: var(--color-remission-light);
+    color: var(--color-remission);
+}
+
+.biomarker-item .negative {
+    color: var(--color-high-activity);
+    font-weight: 600;
+}
+
+.biomarker-item:has(.negative) i {
+    background: var(--color-high-activity-light);
+    color: var(--color-high-activity);
+}
+
+.biomarker-item .unknown {
+    color: var(--color-moderate);
+    font-weight: 500;
+}
+
+.biomarker-item:has(.unknown) i {
+    background: var(--color-moderate-light);
+    color: var(--color-moderate);
+}
+
+/* === TIMELINE === */
+.timeline {
+    position: relative;
+    margin: var(--spacing-md) 0;
+    padding-left: var(--spacing-lg);
+}
+
+.timeline::before {
+    content: '';
+    position: absolute;
+    width: 2px;
+    background: linear-gradient(180deg, var(--color-border) 0%, transparent 100%);
+    top: 0;
+    bottom: 0;
+    left: 6px;
+}
+
+.timeline-item {
+    margin-bottom: var(--spacing-lg);
+    position: relative;
+    padding-left: var(--spacing-lg);
+}
+
+.timeline-marker {
+    position: absolute;
+    top: 2px;
+    left: -18px;
+    width: 14px;
+    height: 14px;
+    border-radius: var(--radius-full);
+    background: var(--color-primary);
+    border: 3px solid var(--color-card);
+    box-shadow: var(--shadow-sm);
+    z-index: 1;
+}
+
+.timeline-item.event-type-flare .timeline-marker {
+    background: var(--color-high-activity);
+}
+
+.timeline-item.event-type-remission .timeline-marker {
+    background: var(--color-remission);
+}
+
+.timeline-item.event-type-treatment .timeline-marker {
+    background: var(--color-biologic);
+}
+
+.timeline-item.event-type-adverse .timeline-marker {
+    background: var(--color-moderate);
+}
+
+.timeline-date {
+    font-size: 0.8rem;
+    color: var(--color-text-muted);
+    margin-bottom: 2px;
+    font-weight: 500;
+}
+
+.timeline-title {
+    font-weight: 600;
+    color: var(--color-text);
+    margin-bottom: 2px;
+    font-size: 0.95rem;
+}
+
+.timeline-description {
+    font-size: 0.85rem;
+    color: var(--color-text-secondary);
+    line-height: 1.4;
+}
+
+.empty-message {
+    color: var(--color-text-muted);
+    font-style: italic;
+    text-align: center;
+    padding: var(--spacing-lg);
+}
+
+/* === CONTROLES DE GRÁFICOS === */
+.chart-controls {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-md);
+    margin-bottom: var(--spacing-md);
+    flex-wrap: wrap;
+    padding: var(--spacing-md);
+    background: var(--color-background);
+    border-radius: var(--radius-md);
+    position: relative;
+    overflow: visible;
+}
+
+.chart-controls label {
+    font-weight: 500;
+    color: var(--color-text-secondary);
+    font-size: 0.9rem;
+}
+
+.chart-controls select {
+    padding: 8px 32px 8px 12px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--color-border);
+    background-color: var(--color-card);
+    font-size: 0.9rem;
+    color: var(--color-text);
+    cursor: pointer;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%2394A3B8' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+    transition: all var(--transition-fast);
+}
+
+.chart-controls select:hover {
+    border-color: var(--color-primary);
+}
+
+.chart-controls select:focus {
+    outline: none;
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px var(--color-primary-light);
+}
+
+.chart-controls input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--color-primary);
+    cursor: pointer;
+}
+
+/* Tarjetas de gráficos */
+:is(.dashboard-card, .nx-tarjeta):has(canvas) {
+    grid-column: span 2;
+    min-height: 480px;
+    display: flex;
+    flex-direction: column;
+}
+
+:is(.dashboard-card, .nx-tarjeta):has(canvas) .card-title {
+    flex-shrink: 0;
+}
+
+:is(.dashboard-card, .nx-tarjeta):has(canvas) .chart-controls {
+    flex-shrink: 0;
+}
+
+/* Contenedor del canvas - importante para Chart.js */
+.chart-container {
+    position: relative;
+    flex: 1;
+    min-height: 320px;
+    height: 320px;
+    width: 100%;
+}
+
+:is(.dashboard-card, .nx-tarjeta) canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100% !important;
+    height: 100% !important;
+}
+
+.empty-chart-message {
+    text-align: center;
+    color: var(--color-text-muted);
+    padding: var(--spacing-2xl);
+    font-size: 1rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--spacing-md);
+}
+
+.empty-chart-message::before {
+    content: '\f201';
+    font-family: 'Font Awesome 6 Free';
+    font-weight: 900;
+    font-size: 3rem;
+    color: var(--color-border);
+}
+
+/* === TABLA DE VISITAS === */
+.visits-table-card {
+    grid-column: 1 / -1;
+}
+
+.table-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: var(--spacing-md);
+    padding-bottom: var(--spacing-md);
+    border-bottom: 1px solid var(--color-border-light);
+}
+
+.table-header .card-title {
+    margin: 0;
+    padding: 0;
+    border: none;
+}
+
+.table-container {
+    overflow-x: auto;
+    margin: 0 calc(-1 * var(--spacing-lg));
+    padding: 0 var(--spacing-lg);
+}
+
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+}
+
+.data-table th {
+    background: var(--color-background);
+    padding: 12px 16px;
+    text-align: left;
+    font-weight: 600;
+    color: var(--color-text-secondary);
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    border-bottom: 2px solid var(--color-border);
+    white-space: nowrap;
+}
+
+.data-table th[data-sort] {
+    cursor: pointer;
+    user-select: none;
+    transition: background var(--transition-fast);
+}
+
+.data-table th[data-sort]:hover {
+    background: var(--color-border-light);
+}
+
+.data-table th i {
+    margin-left: var(--spacing-xs);
+    color: var(--color-text-muted);
+    font-size: 0.75rem;
+}
+
+.data-table th.sort-asc i::before { content: '\f0de'; }
+.data-table th.sort-desc i::before { content: '\f0dd'; }
+
+.data-table td {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--color-border-light);
+    color: var(--color-text);
+}
+
+.data-table tbody tr {
+    transition: background var(--transition-fast);
+}
+
+.data-table tbody tr:hover {
+    background: var(--color-primary-light);
+}
+
+.data-table tbody tr:nth-child(even) {
+    background: var(--color-background);
+}
+
+.data-table tbody tr:nth-child(even):hover {
+    background: var(--color-primary-light);
+}
+
+/* Paginación */
+.table-pagination {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: var(--spacing-md) 0 0;
+    margin-top: var(--spacing-md);
+    border-top: 1px solid var(--color-border-light);
+}
+
+.pagination-info {
+    font-size: 0.85rem;
+    color: var(--color-text-muted);
+}
+
+.pagination-controls {
+    display: flex;
+    gap: var(--spacing-xs);
+}
+
+.pagination-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 36px;
+    height: 36px;
+    padding: 0 12px;
+    background: var(--color-card);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    color: var(--color-text);
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all var(--transition-fast);
+}
+
+.pagination-btn:hover:not(:disabled) {
+    background: var(--color-primary-light);
+    border-color: var(--color-primary);
+    color: var(--color-primary);
+}
+
+.pagination-btn.active {
+    background: var(--color-primary);
+    border-color: var(--color-primary);
+    color: var(--nx-color-sobre-principal);
+}
+
+.pagination-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* === ESTADOS === */
+.empty-state {
+    text-align: center;
+    padding: var(--spacing-2xl);
+    color: var(--color-text-muted);
+}
+
+.empty-state i {
+    font-size: 4rem;
+    color: var(--color-border);
+    margin-bottom: var(--spacing-lg);
+}
+
+.empty-state h2 {
+    color: var(--color-text);
+    margin: 0 0 var(--spacing-sm);
+    font-size: 1.5rem;
+}
+
+.empty-state p {
+    font-size: 1.1rem;
+    color: var(--color-text-muted);
+    margin: 0;
+}
+
+/* Loading */
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+/* Skeleton */
+
+@keyframes shimmer {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+}
+
+/* === UTILIDADES === */
+.hidden {
+    display: none !important;
+}
+
+/* === RESPONSIVE === */
+@media (max-width: 1024px) {
+    :is(.dashboard-card, .nx-tarjeta):has(canvas) {
+        grid-column: span 1;
+    }
+}
+
+@media (max-width: 768px) {
+    .nx-marco__contenido.dashboard-paciente {
+        padding: var(--spacing-md);
+    }
+
+    .patient-header-card {
+        padding: var(--spacing-lg);
+    }
+
+    .patient-header-main {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .patient-avatar {
+        width: 64px;
+        height: 64px;
+    }
+
+    .patient-avatar i {
+        font-size: 2rem;
+    }
+
+    .patient-name {
+        font-size: 1.5rem;
+    }
+
+    .patient-meta {
+        justify-content: center;
+    }
+
+    .patient-header-actions {
+        justify-content: center;
+    }
+
+    .patient-kpis {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .dashboard-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .chart-controls {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .chart-controls input[type="checkbox"] {
+        margin-top: var(--spacing-sm);
+    }
+
+    .table-pagination {
+        flex-direction: column;
+        gap: var(--spacing-md);
+    }
+
+    .visits-table-card {
+        grid-column: 1;
+    }
+}
+
+@media (max-width: 480px) {
+    .patient-kpis {
+        grid-template-columns: 1fr;
+    }
+
+    .kpi-card {
+        padding: var(--spacing-md);
+    }
+
+    .kpi-value {
+        font-size: 1.5rem;
+    }
+
+    .btn {
+        width: 100%;
+        justify-content: center;
+    }
+}
+
+/* ============================================
+   BADGE PREBIOLÓGICO
+   ============================================ */
+.prebiologic-badge {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 4px;
+    font-size: 0.85em;
+    font-weight: 600;
+    white-space: nowrap;
+    vertical-align: middle;
+}
+
+.badge-apto {
+    background-color: var(--nx-color-ok);
+    color: var(--nx-color-sobre-principal);
+}
+
+.badge-en-curso {
+    background-color: var(--nx-color-aviso-fondo);
+    color: var(--nx-color-aviso);
+}
+
+.badge-no-apto {
+    background-color: var(--nx-color-error);
+    color: var(--nx-color-sobre-principal);
+}
+
+.badge-no-evaluado {
+    background-color: var(--nx-color-tenue);
+    color: var(--nx-color-sobre-principal);
+}
+
+.patient-prebiologic-badge {
+    margin-top: 6px;
+}
+
+/* Lista de tratamientos del panel (antes con style= en el JS; H-24) */
+.treatment-item { padding: 10px 0; border-bottom: 1px solid var(--nx-color-borde); }
+.treatment-item__fila { display: flex; justify-content: space-between; align-items: flex-start; }
+.treatment-item__nombre { font-weight: 600; font-size: 14px; color: var(--nx-color-texto); }
+.treatment-item__meta { font-size: 12px; color: var(--nx-color-texto-suave); margin-top: 3px; }
+.treatment-item__motivo { font-size: 11px; color: var(--nx-color-texto-suave); margin-top: 3px; font-style: italic; }
+.treatment-item__lado { text-align: right; }
+.treatment-item__fecha { font-size: 12px; color: var(--nx-color-texto-suave); }
+.treatment-item__estado { font-size: 11px; margin-top: 2px; }
+.treatment-type-badge { background: var(--nx-color-superficie-suave); padding: 2px 6px; border-radius: 3px; font-size: 11px; }
+
+/* tramo 7 (panel de Reuma): separación entre listas dentro de una tarjeta */
+.tarjeta-separado {
+    margin-top: 12px;
+}
+
+/* tramo 7: las tarjetas del catálogo no ensanchan la rejilla en móvil (la vieja lo evitaba con overflow:hidden) */
+.dashboard-grid > .nx-tarjeta {
+    min-width: 0;
+}
+}

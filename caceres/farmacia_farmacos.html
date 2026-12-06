@@ -1,0 +1,92 @@
+        <!DOCTYPE html>
+        <html lang="es">
+        <head>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://cima.aemps.es; object-src 'none'; base-uri 'self'; form-action 'self'">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hub Clínico — Fármacos Farmacia</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="preload" href="vendor/inter/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="vendor/fontawesome/webfonts/fa-solid-900.woff2" as="font" type="font/woff2" crossorigin>
+    <style>@layer nx.vendor, nx.tokens, nx.base, nx.piezas, modulo; @import url("vendor/fontawesome/css/all.min.css?v=6.0.0-beta3") layer(nx.vendor);</style>
+    <link rel="stylesheet" href="css/nexus_tokens.css?v=20261125-ayuda">
+    <link rel="stylesheet" href="css/nexus_base.css?v=20261122-t7f">
+    <link rel="stylesheet" href="css/nexus_piezas.css?v=20261204-ning">
+    <link rel="modulepreload" href="modules/nexus/piezas/nx-shell.js">
+    <link rel="modulepreload" href="modules/nexus/menus.js">
+    <link rel="modulepreload" href="modules/nexus/version.js">
+    <link rel="modulepreload" href="modules/nexus/avisos.js">
+    <link rel="modulepreload" href="modules/nexus/piezas/nx-aviso.js">
+    <link rel="stylesheet" href="style.css?v=20261124-t5">
+    <link rel="stylesheet" href="farmacia_style.css?v=20261124-h04">
+</head>
+        <body class="nx-pagina">
+            <div class="nx-marco">
+<nx-shell modulo="farmacia" raiz="" pagina="farmacia_farmacos.html">
+<p class="nx-profesional"><i class="fas fa-user-circle" aria-hidden="true"></i> <span id="currentProfessional">Profesional FH-01</span></p>
+<div class="nx-buscador" role="search">
+<div class="nx-campo">
+<label class="nx-campo__etiqueta" for="patientSearch">Buscar paciente</label>
+<input class="nx-campo__control" type="text" id="patientSearch" placeholder="Buscar paciente por CIP..." autocomplete="off">
+</div>
+<button type="button" class="nx-boton nx-boton--secundario nx-boton--icono hidden" id="clearPatientSearch" aria-label="Limpiar búsqueda"><i class="fas fa-times-circle" aria-hidden="true"></i></button>
+</div>
+<div class="db-status-indicator db-status-indicator--loaded" id="dbStatusIndicator" role="status" title="Conjunto de datos demo de Farmacia cargado">
+        <i class="fas fa-database db-status-indicator__icon" id="dbStatusIcon"></i>
+        <div class="db-status-indicator__text">
+            <span class="db-status-indicator__label" id="dbStatusLabel">Dataset demo FH</span>
+            <span class="db-status-indicator__time" id="dbStatusTime">CSV sintético</span>
+        </div>
+    </div>
+<div class="catalog-sidebar-block catalog-sidebar-block--compact">
+        <div class="catalog-sidebar-header">
+            <i class="fas fa-pills"></i> Catálogo farmacológico
+            <i class="fas fa-info-circle catalog-sidebar-info" title="Búsqueda en CIMA en directo; si no responde, se usa el catálogo guardado." aria-label="Búsqueda en CIMA en directo; si no responde, se usa el catálogo guardado."></i>
+        </div>
+        <div class="catalog-sidebar-status" id="catalogSidebarStatus" data-catalog-status>CIMA en directo</div>
+        <p class="catalog-sidebar-note" id="catalogSidebarNote">Esperando detalles…</p>
+        <button type="button" id="sidebarLoadCatalog" class="btn btn-sm btn-outline catalog-sidebar-btn hidden" aria-hidden="true" tabindex="-1"><i class="fas fa-upload"></i> Cargar catálogo</button>
+        <input type="file" id="sidebarFileCatalog" class="hidden" accept=".xlsx,.xls">
+    </div>
+</nx-shell>
+<script type="module" async src="modules/nexus/piezas/nx-shell.js"></script>
+                <main class="nx-marco__contenido">
+                    <nx-aviso tipo="aviso" role="note" data-solo-demo titulo="Demo de Farmacia con datos sintéticos.">Prototipo sin datos reales, sin conexión con JARA, SES ni Farmatool y sin la seguridad de un sistema en producción.</nx-aviso>
+                    <header class="nx-cabecera">
+                        <div>
+                            <p class="nx-cabecera__ruta">Farmacia Hospitalaria · Gestión</p>
+                            <h1 class="nx-cabecera__titulo">Fármacos</h1>
+                            <p class="nx-cabecera__texto">Catálogo de referencia de la demo. El catálogo farmacológico se carga solo y, si no está disponible, se usa la copia local.</p>
+                        </div>
+                        <p class="nx-cabecera__estado"><span class="nx-etiqueta">Perfil demo: farmacéutico</span></p>
+                    </header>
+                    <section class="nx-tarjeta" aria-labelledby="titulo-catalogo">
+                        <h2 class="nx-tarjeta__titulo" id="titulo-catalogo">Catálogo farmacológico</h2>
+                        <dl class="nx-datos">
+                            <dt>Estado técnico</dt><dd data-catalog-status data-catalog-solo-texto>CIMA en directo</dd>
+                            <dt>Modo</dt><dd>CIMA en directo; el catálogo guardado solo se lee si CIMA no responde</dd>
+                        </dl>
+                    </section>
+                    <section class="nx-tarjeta" aria-labelledby="titulo-farmacos">
+                        <h2 class="nx-tarjeta__titulo" id="titulo-farmacos">Fármacos de la demo</h2>
+                        <div class="nx-tabla-marco" role="region" aria-labelledby="titulo-farmacos" tabindex="0">
+                            <table class="nx-tabla">
+                                <caption class="nx-solo-lector">Fármacos de la demo, con presentación, indicaciones, pauta frecuente y estado</caption>
+                                <thead><tr><th scope="col">Principio activo</th><th scope="col">Presentación</th><th scope="col">Indicaciones</th><th scope="col">Dosis / pauta frecuente</th><th scope="col">Estado</th></tr></thead>
+                                <tbody>
+                                <tr><td>Secukinumab</td><td>300 mg SC</td><td>HS; Psoriasis</td><td>Inducción y mantenimiento SC</td><td><span class="nx-etiqueta nx-etiqueta--ok">Activo</span></td></tr>
+                                <tr><td>Adalimumab</td><td>40 mg SC</td><td>AR; HS</td><td>Cada 2 semanas / según indicación</td><td><span class="nx-etiqueta nx-etiqueta--ok">Activo</span></td></tr>
+                                <tr><td>Upadacitinib</td><td>15 mg oral</td><td>AR; dermatitis atópica</td><td>Una vez al día</td><td><span class="nx-etiqueta nx-etiqueta--aviso">Demo</span></td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+                </main>
+            </div>
+            <script type="module" src="scripts/farmacia_pautas_catalog.js?v=20261125-xl"></script>
+            <script src="modules/cargadorExcel.js?v=20261125-xl" defer></script>
+            <script defer src="scripts/farmacia_modo.js"></script>
+            <script src="modules/catalogoFarmacos.js?v=20261205-uno" defer></script>
+            <script type="module" src="scripts/farmacia_common.js?v=20261205-uno"></script>
+        </body>
+        </html>

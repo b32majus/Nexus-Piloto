@@ -1,0 +1,1190 @@
+@layer nx.vendor, nx.tokens, nx.base, nx.piezas, modulo;
+
+/*
+ * PROMueve Nexus — catálogo de piezas (capa nx.piezas). ADR-010 §3, DESIGN.md §4.
+ * Tramo 4 de #956: lo usa solo la página de muestra (muestra/nexus_piezas.html);
+ * cada pantalla adopta las piezas al migrarse (tramo 7).
+ * Reglas: clases BEM nx-*, solo var(--nx-*), escritorio primero. Los tres puntos
+ * de cambio (64em = 1024 px, 48em = 768 px, 36em = 576 px) solo recolocan cuando
+ * la pantalla es más estrecha; el móvil no se diseña aparte (ADR-009 R4).
+ * Ojo al migrar: una regla sin capa de los CSS antiguos (p. ej. «button {}»)
+ * gana a estas; hay que quitarla de la pantalla que adopta la pieza.
+ */
+
+@layer nx.piezas {
+  /* ---------- Página: tipografía y fondo comunes, solo si se pide ---------- */
+  .nx-pagina {
+    margin: 0;
+    background: var(--nx-color-fondo);
+    color: var(--nx-color-texto);
+    font-family: var(--nx-fuente);
+    font-size: var(--nx-texto-base);
+    line-height: var(--nx-interlineado);
+  }
+
+  .nx-pagina *,
+  .nx-pagina *::before,
+  .nx-pagina *::after {
+    box-sizing: border-box;
+  }
+
+  /* La barra y sus piezas llevan su propio box-sizing: las pantallas antiguas no usan .nx-pagina (cambiaría todo su contenido). */
+  nx-shell,
+  nx-shell *,
+  nx-shell *::before,
+  nx-shell *::after {
+    box-sizing: border-box;
+  }
+
+  .nx-solo-lector {
+    position: absolute;
+    inline-size: var(--nx-borde-fino);
+    block-size: var(--nx-borde-fino);
+    margin: calc(-1 * var(--nx-borde-fino));
+    padding: 0;
+    border: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* ---------- Botón ---------- */
+  .nx-boton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--nx-espacio-2);
+    min-block-size: var(--nx-control-alto);
+    padding: var(--nx-espacio-2) var(--nx-espacio-4);
+    border: var(--nx-borde-fino) solid transparent;
+    border-radius: var(--nx-radio-md);
+    background: var(--nx-color-superficie);
+    color: var(--nx-color-principal);
+    font: inherit;
+    font-size: var(--nx-texto-base);
+    font-weight: var(--nx-peso-semi);
+    line-height: var(--nx-interlineado-titulo);
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color var(--nx-transicion), border-color var(--nx-transicion);
+  }
+
+  .nx-boton--principal {
+    background: var(--nx-color-principal);
+    color: var(--nx-color-sobre-principal);
+  }
+
+  .nx-boton--principal:hover {
+    background: var(--nx-color-principal-hover);
+  }
+
+  .nx-boton--secundario {
+    border-color: var(--nx-color-tenue);
+  }
+
+  .nx-boton--secundario:hover,
+  .nx-boton--discreto:hover {
+    background: var(--nx-color-principal-suave);
+  }
+
+  .nx-boton--discreto {
+    background: transparent;
+  }
+
+  .nx-boton--peligro {
+    background: var(--nx-color-error);
+    color: var(--nx-color-sobre-principal);
+  }
+
+  .nx-boton--peligro:hover {
+    background: var(--nx-color-error-hover);
+  }
+
+  .nx-boton--pequeno {
+    min-block-size: var(--nx-control-alto-sm);
+    padding: var(--nx-espacio-1) var(--nx-espacio-3);
+    font-size: var(--nx-texto-sm);
+  }
+
+  /* Solo icono: lleva aria-label con lo que hace */
+  .nx-boton--icono {
+    min-inline-size: var(--nx-control-alto);
+    padding-inline: var(--nx-espacio-2);
+  }
+
+  .nx-boton:disabled,
+  .nx-boton[aria-disabled="true"] {
+    border-color: var(--nx-color-borde);
+    background: var(--nx-color-superficie-suave);
+    color: var(--nx-color-texto-suave);
+    cursor: not-allowed;
+  }
+
+  /* Cargando: aria-busy="true" + texto que lo diga («Guardando…») */
+  .nx-boton[aria-busy="true"] {
+    cursor: progress;
+  }
+
+  .nx-boton[aria-busy="true"]::before {
+    content: "";
+    inline-size: var(--nx-texto-base);
+    block-size: var(--nx-texto-base);
+    border: var(--nx-borde-medio) solid currentColor;
+    border-inline-end-color: transparent;
+    border-radius: var(--nx-radio-pildora);
+    animation: nx-girar var(--nx-giro) linear infinite;
+  }
+
+  @keyframes nx-girar {
+    to {
+      transform: rotate(1turn);
+    }
+  }
+
+  .nx-acciones {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--nx-espacio-2);
+  }
+
+  .nx-acciones--final {
+    justify-content: flex-end;
+  }
+
+  /* ---------- Campo, casilla y buscador ---------- */
+  .nx-campo {
+    display: grid;
+    gap: var(--nx-espacio-1);
+    align-content: start;
+  }
+
+  .nx-campo__etiqueta {
+    color: var(--nx-color-texto);
+    font-size: var(--nx-texto-sm);
+    font-weight: var(--nx-peso-semi);
+  }
+
+  .nx-campo__obligatorio {
+    color: var(--nx-color-texto-suave);
+    font-weight: var(--nx-peso-normal);
+  }
+
+  .nx-campo__control {
+    inline-size: 100%;
+    min-block-size: var(--nx-control-alto);
+    padding: var(--nx-espacio-2) var(--nx-espacio-3);
+    border: var(--nx-borde-fino) solid var(--nx-color-tenue);
+    border-radius: var(--nx-radio-md);
+    background: var(--nx-color-superficie);
+    color: var(--nx-color-texto);
+    font: inherit;
+    font-size: var(--nx-texto-base);
+    line-height: var(--nx-interlineado-titulo);
+  }
+
+  textarea.nx-campo__control {
+    min-block-size: calc(var(--nx-control-alto) * 2);
+    resize: vertical;
+  }
+
+  .nx-campo__control:hover {
+    border-color: var(--nx-color-texto-suave);
+  }
+
+  .nx-campo__control[aria-invalid="true"] {
+    border-color: var(--nx-color-error);
+  }
+
+  /* Dato precargado que no se edita: fondo suave, el texto sigue legible */
+  .nx-campo__control[readonly] {
+    background: var(--nx-color-superficie-suave);
+  }
+
+  .nx-campo__control:disabled {
+    border-color: var(--nx-color-borde);
+    background: var(--nx-color-superficie-suave);
+    color: var(--nx-color-texto-suave);
+    cursor: not-allowed;
+  }
+
+  .nx-campo__ayuda {
+    margin: 0;
+    color: var(--nx-color-texto-suave);
+    font-size: var(--nx-texto-sm);
+  }
+
+  /* El texto empieza por «Error:»; el color no basta */
+  .nx-campo__error {
+    margin: 0;
+    color: var(--nx-color-error);
+    font-size: var(--nx-texto-sm);
+    font-weight: var(--nx-peso-medio);
+  }
+
+  /* Cuando el error sale de un script que no puede llevar «Error:» en su texto */
+  .nx-campo__error--prefijo:not(:empty)::before {
+    content: "Error: ";
+  }
+
+  /* Recordatorio bajo un campo: empieza por «Atención:»; el color no basta */
+  .nx-campo__aviso {
+    margin: 0;
+    padding: var(--nx-espacio-1) var(--nx-espacio-2);
+    border: var(--nx-borde-fino) solid var(--nx-color-aviso-borde);
+    border-radius: var(--nx-radio-sm);
+    background: var(--nx-color-aviso-fondo);
+    color: var(--nx-color-aviso);
+    font-size: var(--nx-texto-sm);
+  }
+
+  .nx-campo__aviso::before {
+    content: "Atención: ";
+    font-weight: var(--nx-peso-semi);
+  }
+
+  .nx-campo__aviso[hidden] {
+    display: none;
+  }
+
+  /* Etiqueta del campo con una ayuda al lado */
+  .nx-campo__cabecera {
+    display: flex;
+    align-items: center;
+    gap: var(--nx-espacio-2);
+  }
+
+  /* ---------- Ayuda emergente (nx-ayuda) ---------- */
+  nx-ayuda {
+    display: inline-flex;
+  }
+
+  /* El icono (círculo con «i», Font Awesome) es el propio botón: sin marco ni fondo */
+  .nx-ayuda__boton {
+    inline-size: var(--nx-espacio-5);
+    block-size: var(--nx-espacio-5);
+    padding: 0;
+    border: 0;
+    border-radius: var(--nx-radio-pildora);
+    background: transparent;
+    color: var(--nx-color-info);
+    font-size: var(--nx-texto-lg);
+    line-height: 1;
+    cursor: help;
+  }
+
+  /* Posición fija: ninguna tarjeta con overflow lo recorta. top y left los pone nx-ayuda.js al abrirla */
+  .nx-ayuda__texto {
+    position: fixed;
+    z-index: 2;
+    inline-size: var(--nx-ancho-ayuda);
+    max-inline-size: 90%;
+    padding: var(--nx-espacio-3);
+    border: var(--nx-borde-fino) solid var(--nx-color-borde);
+    border-radius: var(--nx-radio-md);
+    background: var(--nx-color-superficie);
+    box-shadow: var(--nx-sombra-md);
+    color: var(--nx-color-texto);
+    font-size: var(--nx-texto-sm);
+    font-weight: var(--nx-peso-normal);
+    line-height: var(--nx-interlineado);
+    visibility: hidden;
+    transition: visibility var(--nx-retardo-ayuda); /* al ocultarse, sigue visible un instante: da tiempo a bajar el ratón al texto */
+  }
+
+  /* Puente invisible entre el botón y el texto: el ratón puede bajar al texto sin que se cierre */
+  .nx-ayuda__texto::before {
+    content: "";
+    position: absolute;
+    inset-block-end: 100%;
+    inset-inline: 0;
+    block-size: var(--nx-espacio-2);
+  }
+
+  nx-ayuda:not([data-oculta]):is(:hover, :has(:focus-visible), [data-abierta]) .nx-ayuda__texto {
+    visibility: visible;
+  }
+
+  /* Escape o cerrar con el botón: se oculta al momento */
+  nx-ayuda[data-oculta] .nx-ayuda__texto {
+    transition: none;
+  }
+
+  .nx-casilla {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--nx-espacio-2);
+    min-block-size: var(--nx-control-alto-sm);
+    color: var(--nx-color-texto);
+    font-size: var(--nx-texto-base);
+    cursor: pointer;
+  }
+
+  .nx-casilla input {
+    inline-size: var(--nx-texto-lg);
+    block-size: var(--nx-texto-lg);
+    margin: 0;
+    accent-color: var(--nx-color-principal);
+  }
+
+  .nx-buscador {
+    display: flex;
+    align-items: flex-end;
+    gap: var(--nx-espacio-2);
+  }
+
+  .nx-buscador > .nx-campo {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+  }
+
+  /* Un campo cabe en menos ancho que una tarjeta: 3/4 de su mínimo (unos 220 px, como los formularios de antes) */
+  .nx-formulario {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, calc(var(--nx-ancho-tarjeta-min) * 0.75)), 1fr));
+    gap: var(--nx-espacio-4) var(--nx-espacio-5);
+  }
+
+  /* Pocos campos por fila: se reparten todo el ancho en vez de dejar columnas vacías */
+  .nx-formulario--estirar { grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--nx-ancho-tarjeta-min) * 0.75)), 1fr)); }
+  /* Fila de campos con etiquetas de distinto largo: los controles quedan a la misma altura */
+  .nx-formulario--alinear-abajo {
+    align-items: end;
+  }
+
+  /* ---------- Tabla ---------- */
+  /* El marco desplaza en horizontal: lleva role="region", aria-label y tabindex="0" */
+  .nx-tabla-marco {
+    overflow-x: auto;
+    border: var(--nx-borde-fino) solid var(--nx-color-borde);
+    border-radius: var(--nx-radio-lg);
+    background: var(--nx-color-superficie);
+  }
+
+  /* Cabecera fija: el marco desplaza también en vertical */
+  .nx-tabla-marco--alto {
+    max-block-size: var(--nx-alto-tabla);
+    overflow-y: auto;
+  }
+
+  .nx-tabla {
+    inline-size: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: var(--nx-texto-sm);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .nx-tabla caption {
+    padding: var(--nx-espacio-3) var(--nx-espacio-4);
+    color: var(--nx-color-texto);
+    font-size: var(--nx-texto-base);
+    font-weight: var(--nx-peso-semi);
+    text-align: start;
+  }
+
+  .nx-tabla th,
+  .nx-tabla td {
+    padding: var(--nx-espacio-2) var(--nx-espacio-4);
+    border-block-end: var(--nx-borde-fino) solid var(--nx-color-borde);
+    text-align: start;
+    vertical-align: top;
+  }
+
+  .nx-tabla thead th {
+    position: sticky;
+    inset-block-start: 0;
+    background: var(--nx-color-superficie-suave);
+    color: var(--nx-color-texto);
+    font-weight: var(--nx-peso-semi);
+    vertical-align: bottom;
+    text-wrap: balance;
+  }
+
+  .nx-tabla tbody tr:last-child > * {
+    border-block-end: 0;
+  }
+
+  .nx-tabla tbody tr:hover {
+    background: var(--nx-color-fondo);
+  }
+
+  .nx-tabla .nx-tabla__num {
+    text-align: end;
+  }
+
+  .nx-tabla .nx-tabla__vacio {
+    text-align: center;
+    color: var(--nx-color-texto-suave);
+  }
+
+  .nx-tabla--compacta th,
+  .nx-tabla--compacta td {
+    padding: var(--nx-espacio-1) var(--nx-espacio-3);
+  }
+
+  /* ---------- Pestañas (<nx-pestanas>, modules/nexus/piezas/nx-pestanas.js) ---------- */
+  nx-pestanas {
+    display: block;
+  }
+
+  .nx-pestanas__lista {
+    display: flex;
+    gap: var(--nx-espacio-1);
+    overflow-x: auto;
+    border-block-end: var(--nx-borde-fino) solid var(--nx-color-borde);
+  }
+
+  .nx-pestanas__pestana {
+    position: relative;
+    flex: none;
+    min-block-size: var(--nx-control-alto);
+    padding: var(--nx-espacio-2) var(--nx-espacio-4);
+    border: 0;
+    border-radius: var(--nx-radio-md) var(--nx-radio-md) 0 0;
+    background: transparent;
+    color: var(--nx-color-texto-suave);
+    font: inherit;
+    font-size: var(--nx-texto-base);
+    font-weight: var(--nx-peso-semi);
+    cursor: pointer;
+  }
+
+  .nx-pestanas__pestana:hover {
+    background: var(--nx-color-superficie-suave);
+    color: var(--nx-color-texto);
+  }
+
+  .nx-pestanas__pestana:focus-visible {
+    outline-offset: calc(-1 * var(--nx-foco-ancho));
+  }
+
+  /* La elegida: color y raya debajo (nunca solo color) */
+  .nx-pestanas__pestana[aria-selected="true"] {
+    color: var(--nx-color-principal);
+  }
+
+  .nx-pestanas__pestana[aria-selected="true"]::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    border-block-end: var(--nx-borde-grueso) solid var(--nx-color-principal);
+  }
+
+  .nx-pestanas__panel {
+    padding-block: var(--nx-espacio-4);
+  }
+
+  /* ---------- Tarjeta ---------- */
+  .nx-rejilla {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--nx-ancho-tarjeta-min)), 1fr));
+    gap: var(--nx-espacio-4);
+  }
+
+  .nx-tarjeta {
+    display: flex;
+    flex-direction: column;
+    gap: var(--nx-espacio-3);
+    padding: var(--nx-espacio-5);
+    border: var(--nx-borde-fino) solid var(--nx-color-borde);
+    border-radius: var(--nx-radio-lg);
+    background: var(--nx-color-superficie);
+    box-shadow: var(--nx-sombra-sm);
+    overflow-wrap: break-word;
+  }
+
+  .nx-tarjeta__cabecera {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--nx-espacio-2);
+  }
+
+  .nx-tarjeta__titulo {
+    margin: 0;
+    color: var(--nx-color-texto);
+    font-size: var(--nx-texto-lg);
+    font-weight: var(--nx-peso-semi);
+    line-height: var(--nx-interlineado-titulo);
+  }
+
+  .nx-tarjeta__subtitulo {
+    margin: 0;
+    color: var(--nx-color-texto-suave);
+    font-size: var(--nx-texto-sm);
+  }
+
+  .nx-tarjeta__cuerpo {
+    flex: 1 1 auto;
+    margin: 0;
+    color: var(--nx-color-texto);
+  }
+
+  .nx-tarjeta__pie {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--nx-espacio-2);
+    margin-block-start: auto;
+  }
+
+  /* Pares dato: valor dentro de una tarjeta */
+  .nx-datos {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: var(--nx-espacio-1) var(--nx-espacio-4);
+    margin: 0;
+  }
+
+  .nx-datos dt {
+    color: var(--nx-color-texto-suave);
+    font-size: var(--nx-texto-sm);
+  }
+
+  .nx-datos dd {
+    margin: 0;
+    font-weight: var(--nx-peso-medio);
+  }
+
+  /* ---------- Etiqueta de estado (el texto dice el estado) ---------- */
+  .nx-etiqueta {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--nx-espacio-1);
+    padding: 0 var(--nx-espacio-2);
+    border: var(--nx-borde-fino) solid currentColor;
+    border-radius: var(--nx-radio-pildora);
+    background: var(--nx-color-superficie-suave);
+    color: var(--nx-color-texto-suave);
+    font-size: var(--nx-texto-sm);
+    font-weight: var(--nx-peso-semi);
+    line-height: var(--nx-interlineado);
+    white-space: nowrap;
+  }
+
+  .nx-etiqueta--ok {
+    background: var(--nx-color-ok-fondo);
+    color: var(--nx-color-ok);
+  }
+
+  .nx-etiqueta--aviso {
+    background: var(--nx-color-aviso-fondo);
+    color: var(--nx-color-aviso);
+  }
+
+  .nx-etiqueta--error {
+    background: var(--nx-color-error-fondo);
+    color: var(--nx-color-error);
+  }
+
+  .nx-etiqueta--info {
+    background: var(--nx-color-info-fondo);
+    color: var(--nx-color-info);
+  }
+
+  /* ---------- Cifra (tramo 7): un recuento con su nombre ---------- */
+  .nx-cifras {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--nx-ancho-cifra-min)), 1fr));
+    gap: var(--nx-espacio-3);
+  }
+
+  .nx-cifra {
+    padding: var(--nx-espacio-3) var(--nx-espacio-4);
+    border: var(--nx-borde-fino) solid var(--nx-color-borde);
+    border-radius: var(--nx-radio-md);
+    background: var(--nx-color-superficie);
+  }
+
+  .nx-cifra__etiqueta {
+    margin: 0;
+    color: var(--nx-color-texto-suave);
+    font-size: var(--nx-texto-sm);
+  }
+
+  .nx-cifra__valor {
+    margin: var(--nx-espacio-1) 0 0;
+    color: var(--nx-color-texto);
+    font-size: var(--nx-texto-3xl);
+    font-weight: var(--nx-peso-negrita);
+    line-height: var(--nx-interlineado-titulo);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ---------- Solicitud pendiente (tramo 7, H-20): fila de una cola de trabajo ---------- */
+  .nx-solicitudes {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .nx-solicitud {
+    display: flex;
+    flex-direction: column;
+    gap: var(--nx-espacio-3);
+    padding-block: var(--nx-espacio-4);
+    border-block-end: var(--nx-borde-fino) solid var(--nx-color-borde);
+  }
+
+  .nx-solicitud:first-child {
+    padding-block-start: 0;
+  }
+
+  .nx-solicitud:last-child {
+    padding-block-end: 0;
+    border-block-end: 0;
+  }
+
+  .nx-solicitud__cabecera {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--nx-espacio-3);
+  }
+
+  .nx-solicitud__titulo {
+    margin: 0;
+    color: var(--nx-color-texto);
+    font-size: var(--nx-texto-base);
+    font-weight: var(--nx-peso-semi);
+  }
+
+  .nx-solicitud__subtitulo {
+    margin: var(--nx-espacio-1) 0 0;
+    color: var(--nx-color-texto-suave);
+    font-size: var(--nx-texto-sm);
+  }
+
+  .nx-solicitud__datos {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--nx-ancho-dato-min)), 1fr));
+    gap: var(--nx-espacio-1) var(--nx-espacio-5);
+    color: var(--nx-color-texto);
+    font-size: var(--nx-texto-sm);
+  }
+
+  .nx-solicitud__dato i {
+    inline-size: var(--nx-icono-ancho);
+    color: var(--nx-color-tenue);
+    text-align: center;
+  }
+
+  .nx-solicitud__nota {
+    color: var(--nx-color-texto-suave);
+    font-size: var(--nx-texto-sm);
+  }
+
+  .nx-solicitud__prebio {
+    display: flex;
+    flex-direction: column;
+    gap: var(--nx-espacio-2);
+    padding: var(--nx-espacio-2) var(--nx-espacio-3);
+    border-radius: var(--nx-radio-sm);
+    background: var(--nx-color-superficie-suave);
+    font-size: var(--nx-texto-sm);
+  }
+
+  .nx-solicitud__prebio-titulo {
+    display: flex;
+    align-items: center;
+    gap: var(--nx-espacio-2);
+    font-weight: var(--nx-peso-semi);
+  }
+
+  .nx-solicitud__prebio--ok .nx-solicitud__prebio-titulo { color: var(--nx-color-ok); }
+  .nx-solicitud__prebio--aviso .nx-solicitud__prebio-titulo { color: var(--nx-color-aviso); }
+  .nx-solicitud__prebio--error .nx-solicitud__prebio-titulo { color: var(--nx-color-error); }
+
+  .nx-solicitud__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--nx-espacio-1);
+  }
+
+  .nx-solicitud__acciones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--nx-espacio-2);
+  }
+
+  /* ---------- Cabecera de pantalla (tramo 7) ---------- */
+  .nx-cabecera {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--nx-espacio-3) var(--nx-espacio-5);
+    margin-block: var(--nx-espacio-5);
+    padding-block-end: var(--nx-espacio-4);
+    border-block-end: var(--nx-borde-fino) solid var(--nx-color-borde);
+  }
+
+  .nx-cabecera__ruta {
+    margin: 0 0 var(--nx-espacio-1);
+    color: var(--nx-color-modulo-texto);
+    font-size: var(--nx-texto-sm);
+    font-weight: var(--nx-peso-medio);
+  }
+
+  .nx-cabecera__titulo {
+    margin: 0;
+    color: var(--nx-color-texto);
+    font-size: var(--nx-texto-2xl);
+    font-weight: var(--nx-peso-semi);
+    line-height: var(--nx-interlineado-titulo);
+  }
+
+  .nx-cabecera__texto {
+    max-inline-size: var(--nx-ancho-lectura);
+    margin: var(--nx-espacio-2) 0 0;
+    color: var(--nx-color-texto-suave);
+  }
+
+  .nx-cabecera__estado {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--nx-espacio-2);
+    margin: 0;
+  }
+
+  /* ---------- Aviso (<nx-aviso>) y zona de avisos ---------- */
+  nx-aviso {
+    --nx-aviso-color: var(--nx-color-info);
+    --nx-aviso-fondo: var(--nx-color-info-fondo);
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: baseline;
+    gap: var(--nx-espacio-1) var(--nx-espacio-3);
+    padding: var(--nx-espacio-3) var(--nx-espacio-4);
+    border: var(--nx-borde-fino) solid var(--nx-aviso-color);
+    border-radius: var(--nx-radio-md);
+    background: var(--nx-aviso-fondo);
+    color: var(--nx-color-texto);
+    font-size: var(--nx-texto-sm);
+  }
+
+  nx-aviso[tipo="error"] {
+    --nx-aviso-color: var(--nx-color-error);
+    --nx-aviso-fondo: var(--nx-color-error-fondo);
+  }
+
+  nx-aviso[tipo="aviso"] {
+    --nx-aviso-color: var(--nx-color-aviso);
+    --nx-aviso-fondo: var(--nx-color-aviso-fondo);
+  }
+
+  nx-aviso[tipo="ok"] {
+    --nx-aviso-color: var(--nx-color-ok);
+    --nx-aviso-fondo: var(--nx-color-ok-fondo);
+  }
+
+  .nx-aviso__etiqueta {
+    grid-column: 1;
+    grid-row: 1;
+    color: var(--nx-aviso-color);
+    font-weight: var(--nx-peso-negrita);
+  }
+
+  .nx-aviso__titulo,
+  .nx-aviso__texto {
+    grid-column: 2;
+  }
+
+  .nx-aviso__titulo {
+    font-weight: var(--nx-peso-semi);
+  }
+
+  .nx-aviso__cerrar {
+    grid-column: 3;
+    grid-row: 1;
+    min-block-size: var(--nx-control-alto-sm);
+    padding: var(--nx-espacio-1) var(--nx-espacio-3);
+    border: var(--nx-borde-fino) solid var(--nx-color-tenue);
+    border-radius: var(--nx-radio-sm);
+    background: var(--nx-color-superficie);
+    color: var(--nx-color-texto);
+    font: inherit;
+    font-size: var(--nx-texto-sm);
+    font-weight: var(--nx-peso-semi);
+    cursor: pointer;
+  }
+
+  .nx-aviso__cerrar:hover {
+    background: var(--nx-color-superficie-suave);
+  }
+
+  /* Zona única «Avisos» que crea avisar(): abajo a la derecha, encima del contenido */
+  .nx-avisos {
+    position: fixed;
+    inset-block-end: var(--nx-espacio-4);
+    inset-inline-end: var(--nx-espacio-4);
+    z-index: var(--nx-capa-avisos);
+    display: flex;
+    flex-direction: column;
+    gap: var(--nx-espacio-2);
+    inline-size: min(var(--nx-ancho-avisos), calc(100% - 2 * var(--nx-espacio-4)));
+    max-block-size: calc(100% - 2 * var(--nx-espacio-4));
+    overflow-y: auto;
+  }
+
+  .nx-avisos > nx-aviso {
+    box-shadow: var(--nx-sombra-md);
+  }
+
+  /* ---------- Ventana emergente (<dialog class="nx-dialogo">, confirmar()) ---------- */
+  .nx-dialogo {
+    inline-size: min(var(--nx-ancho-dialogo), calc(100% - 2 * var(--nx-espacio-4)));
+    max-block-size: calc(100% - 2 * var(--nx-espacio-6));
+    padding: var(--nx-espacio-5);
+    border: var(--nx-borde-fino) solid var(--nx-color-borde);
+    border-radius: var(--nx-radio-lg);
+    background: var(--nx-color-superficie);
+    color: var(--nx-color-texto);
+    box-shadow: var(--nx-sombra-lg);
+    font-family: var(--nx-fuente);
+    line-height: var(--nx-interlineado);
+  }
+
+  /* Que la página de detrás no se desplace (guía de <dialog>) */
+  .nx-dialogo:modal {
+    overscroll-behavior: contain;
+  }
+
+  .nx-dialogo::backdrop {
+    overflow: hidden;
+    overscroll-behavior: contain;
+    background: var(--nx-color-velo);
+  }
+
+  .nx-dialogo__titulo {
+    margin: 0 0 var(--nx-espacio-2);
+    font-size: var(--nx-texto-xl);
+    font-weight: var(--nx-peso-semi);
+    line-height: var(--nx-interlineado-titulo);
+  }
+
+  .nx-dialogo__texto {
+    max-inline-size: var(--nx-ancho-lectura);
+    margin: 0 0 var(--nx-espacio-5);
+  }
+
+  .nx-dialogo__acciones {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--nx-espacio-2);
+    margin: 0;
+  }
+
+  /* ---------- Vacío ---------- */
+  .nx-vacio {
+    display: grid;
+    justify-items: center;
+    gap: var(--nx-espacio-2);
+    padding: var(--nx-espacio-6) var(--nx-espacio-4);
+    border: var(--nx-borde-fino) dashed var(--nx-color-tenue);
+    border-radius: var(--nx-radio-lg);
+    color: var(--nx-color-texto-suave);
+    text-align: center;
+  }
+
+  .nx-vacio__titulo {
+    margin: 0;
+    color: var(--nx-color-texto);
+    font-size: var(--nx-texto-base);
+    font-weight: var(--nx-peso-semi);
+  }
+
+  .nx-vacio__texto {
+    max-inline-size: var(--nx-ancho-lectura);
+    margin: 0;
+  }
+
+  /* ---------- Marco de página y barra lateral <nx-shell> (tramo 5) ---------- */
+  .nx-marco {
+    display: grid;
+    grid-template-columns: var(--nx-ancho-lateral) minmax(0, 1fr);
+    min-block-size: var(--nx-alto-pantalla);
+    background: var(--nx-color-fondo);
+  }
+
+  .nx-marco__contenido {
+    min-inline-size: 0;
+    padding: var(--nx-espacio-6);
+  }
+
+  nx-shell {
+    --nx-shell-color: var(--nx-color-principal);
+    position: sticky;
+    inset-block-start: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--nx-espacio-4);
+    block-size: var(--nx-alto-pantalla);
+    overflow-y: auto;
+    padding: var(--nx-espacio-5) var(--nx-espacio-4) var(--nx-espacio-4);
+    background: var(--nx-color-superficie);
+    border-inline-end: var(--nx-borde-fino) solid var(--nx-color-borde);
+    font-size: var(--nx-texto-sm);
+  }
+
+  nx-shell[modulo="farmacia"] {
+    --nx-shell-color: var(--nx-color-farmacia-texto);
+  }
+
+  nx-shell[modulo="reuma"] {
+    --nx-shell-color: var(--nx-color-reuma-texto);
+  }
+
+  nx-shell[modulo="derma"] {
+    --nx-shell-color: var(--nx-color-derma-texto);
+  }
+
+  .nx-shell__marca {
+    display: grid;
+    gap: var(--nx-espacio-1);
+    padding-inline: var(--nx-espacio-3);
+    color: var(--nx-color-texto);
+    text-decoration: none;
+  }
+
+  .nx-shell__producto {
+    color: var(--nx-color-texto-suave);
+    font-size: var(--nx-texto-xs);
+    font-weight: var(--nx-peso-semi);
+  }
+
+  .nx-shell__modulo {
+    color: var(--nx-shell-color);
+    font-size: var(--nx-texto-lg);
+    font-weight: var(--nx-peso-negrita);
+    line-height: var(--nx-interlineado-titulo);
+  }
+
+  .nx-shell__marca:hover .nx-shell__modulo {
+    text-decoration: underline;
+  }
+
+  .nx-profesional {
+    display: flex;
+    align-items: center;
+    gap: var(--nx-espacio-2);
+    margin: 0;
+    padding-inline: var(--nx-espacio-3);
+    font-weight: var(--nx-peso-medio);
+  }
+
+  .nx-shell__extra {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--nx-espacio-3);
+  }
+
+  .nx-shell__nav {
+    display: grid;
+    gap: var(--nx-espacio-3);
+  }
+
+  .nx-shell__seccion {
+    display: grid;
+    gap: var(--nx-espacio-1);
+  }
+
+  .nx-shell__titulo {
+    margin: 0;
+    padding-inline: var(--nx-espacio-3);
+    color: var(--nx-color-texto-suave);
+    font-size: var(--nx-texto-xs);
+    font-weight: var(--nx-peso-semi);
+    line-height: var(--nx-interlineado);
+  }
+
+  .nx-shell__lista {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .nx-shell__enlace {
+    display: flex;
+    align-items: center;
+    gap: var(--nx-espacio-3);
+    min-block-size: var(--nx-control-alto-sm);
+    padding-inline: var(--nx-espacio-3);
+    border-radius: var(--nx-radio-md);
+    color: var(--nx-color-texto);
+    font-weight: var(--nx-peso-medio);
+    text-decoration: none;
+    transition: background-color var(--nx-transicion);
+  }
+
+  .nx-shell__enlace:hover {
+    background: var(--nx-color-superficie-suave);
+  }
+
+  .nx-shell__enlace[aria-current="page"] {
+    background: var(--nx-color-principal-suave);
+    color: var(--nx-color-principal);
+    font-weight: var(--nx-peso-semi);
+  }
+
+  .nx-shell__icono {
+    flex: none;
+    inline-size: var(--nx-icono-ancho);
+    color: var(--nx-color-texto-suave);
+    text-align: center;
+  }
+
+  .nx-shell__enlace[aria-current="page"] .nx-shell__icono {
+    color: inherit;
+  }
+
+  .nx-shell__pie {
+    display: grid;
+    gap: var(--nx-espacio-2);
+    margin-block: auto calc(-1 * var(--nx-espacio-4));
+    padding-block: var(--nx-espacio-4);
+    position: sticky;
+    inset-block-end: 0;
+    background: var(--nx-color-superficie);
+    border-block-start: var(--nx-borde-fino) solid var(--nx-color-borde);
+  }
+
+  .nx-shell__version {
+    display: grid;
+    margin: 0;
+    padding-inline: var(--nx-espacio-3);
+    color: var(--nx-color-texto-suave);
+    font-size: var(--nx-texto-xs);
+  }
+
+  .nx-shell__terminar {
+    inline-size: 100%;
+  }
+
+  /* ---------- Pantallas más estrechas: solo recolocar ---------- */
+  @media (max-width: 64em) {
+    .nx-marco {
+      grid-template-columns: var(--nx-ancho-lateral-estrecho) minmax(0, 1fr);
+    }
+
+    .nx-marco__contenido {
+      padding: var(--nx-espacio-5);
+    }
+
+    .nx-tarjeta {
+      padding: var(--nx-espacio-4);
+    }
+  }
+
+  @media (max-width: 40em) {
+    .nx-marco {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    nx-shell {
+      position: static;
+      block-size: auto;
+      overflow-y: visible;
+      border-inline-end: 0;
+      border-block-end: var(--nx-borde-fino) solid var(--nx-color-borde);
+    }
+
+    .nx-shell__lista {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--nx-espacio-1);
+    }
+
+    .nx-shell__pie {
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+    }
+
+    .nx-shell__terminar {
+      inline-size: auto;
+    }
+
+    .nx-buscador {
+      flex-wrap: wrap;
+    }
+
+    .nx-datos {
+      grid-template-columns: 1fr;
+    }
+
+    .nx-datos dd {
+      margin-block-end: var(--nx-espacio-2);
+    }
+  }
+
+  @media (max-width: 36em) {
+    .nx-marco__contenido {
+      padding: var(--nx-espacio-4);
+    }
+
+    .nx-dialogo__acciones {
+      flex-direction: column-reverse;
+      align-items: stretch;
+    }
+
+    .nx-avisos {
+      inset-inline: var(--nx-espacio-2);
+      inset-block-end: var(--nx-espacio-2);
+      inline-size: auto;
+    }
+
+    nx-aviso {
+      grid-template-columns: 1fr auto;
+    }
+
+    .nx-aviso__titulo,
+    .nx-aviso__texto {
+      grid-column: 1 / -1;
+    }
+
+    .nx-aviso__cerrar {
+      grid-column: 2;
+    }
+  }
+  /* Bloque de casillas con «Ninguna» (#1062 tramo 2). Pulsar «Ninguna» marca el bloque como
+     respondido: sus casillas sin marcar salen NO en el Excel. Marcar una casilla lo deshace. */
+  .nx-bloque__cabecera {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--nx-espacio-2) var(--nx-espacio-3);
+    margin-block-end: var(--nx-espacio-3);
+  }
+
+  .nx-bloque__cabecera > :first-child {
+    margin-block-end: 0;
+  }
+
+  .nx-bloque__ninguna {
+    margin-inline-start: auto;
+  }
+
+  .nx-bloque__ninguna[aria-pressed="true"] {
+    background: var(--nx-color-principal-suave);
+    border-color: var(--nx-color-principal);
+  }
+
+  .nx-bloque__deshacer {
+    color: var(--nx-color-texto-suave);
+    font-weight: var(--nx-peso-normal);
+  }
+
+  .nx-bloque__ninguna[aria-pressed="false"] .nx-bloque__marca,
+  .nx-bloque__ninguna[aria-pressed="false"] .nx-bloque__deshacer {
+    display: none;
+  }
+
+  .nx-bloque[data-ninguna="si"] > :not(.nx-bloque__cabecera, .nx-bloque__aparte) {
+    opacity: 0.55;
+  }
+}

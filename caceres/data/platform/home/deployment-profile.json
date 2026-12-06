@@ -1,0 +1,18 @@
+{
+  "profileVersion": "1",
+  "deploymentId": "cac-pilot-farmacia-01",
+  "siteId": "CAC",
+  "display": {
+    "productName": "NEXus",
+    "siteName": "Hospital de Cáceres"
+  },
+  "persistenceMode": "session-only",
+  "modules": [
+    {
+      "moduleId": "farmacia",
+      "enabled": true,
+      "qualificationState": "QUALIFIED_FOR_SITE",
+      "qualificationEvidence": "Piloto CAC: calificación hospital x módulo pendiente de confirmar por Sil (#724/#725/#726)"
+    }
+  ]
+}

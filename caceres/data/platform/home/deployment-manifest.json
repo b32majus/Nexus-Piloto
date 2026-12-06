@@ -1,0 +1,32 @@
+{
+  "manifestVersion": "1",
+  "deploymentId": "cac-pilot-farmacia-01",
+  "siteId": "CAC",
+  "display": {
+    "productName": "NEXus",
+    "siteName": "Hospital de Cáceres"
+  },
+  "persistenceMode": "session-only",
+  "modules": [
+    {
+      "moduleId": "farmacia",
+      "label": "Farmacia Hospitalaria",
+      "entryPath": "farmacia_index.html",
+      "enabled": true,
+      "qualificationState": "QUALIFIED_FOR_SITE",
+      "available": true,
+      "platformCapabilities": [
+        "static-delivery",
+        "session-scoped-state",
+        "offline-capable"
+      ]
+    }
+  ],
+  "provenance": {
+    "registryVersion": "1",
+    "profileVersion": "1",
+    "registrySha256": "7d2531e33d9e47fac1a07d11fd81609a5ae8986bf359b74e1a819b7ea86726e5",
+    "profileSha256": "177c4796afb9bab353bd96738aa1a0261fe430092e6fcda52cccdc5920e11e67",
+    "generator": "tools/deployment_manifest_build.mjs v1"
+  }
+}

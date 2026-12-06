@@ -1,0 +1,21 @@
+{
+  "readinessVersion": "1",
+  "deploymentId": "cac-pilot-farmacia-01",
+  "siteId": "CAC",
+  "modules": [
+    {
+      "moduleId": "farmacia",
+      "label": "Farmacia Hospitalaria",
+      "route": "farmacia_index.html",
+      "available": true,
+      "qualificationState": "QUALIFIED_FOR_SITE",
+      "readiness": "demonstrated",
+      "platformCapabilities": [
+        "static-delivery",
+        "session-scoped-state",
+        "offline-capable"
+      ],
+      "release": "4.0.0"
+    }
+  ]
+}
