@@ -230,12 +230,21 @@
         Object.keys(patients).forEach(function (key) { delete patients[key]; });
     }
 
-    const profesionales = [
-        { id: 'PRO-FH-01', nombre: 'Profesional FH-01', rol: 'Farmacéutico/a Hospitalario/a', especialidad: 'Dermatología; Reumatología', estado: 'Activo' },
-        { id: 'PRO-FH-02', nombre: 'Profesional FH-02', rol: 'Farmacéutico/a Hospitalario/a', especialidad: 'Digestivo; Oncología', estado: 'Activo' },
-        { id: 'PRO-FH-03', nombre: 'Profesional FH-03', rol: 'Residente Farmacia', especialidad: 'Rotación Farmacia Hospitalaria', estado: 'Activo' },
-        { id: 'PRO-FH-04', nombre: 'Profesional FH-04', rol: 'Farmacéutico/a Hospitalario/a', especialidad: 'Hematología; soporte demo', estado: 'Activo' }
-    ];
+    /* #1054/#1063: una entrada por nombre de la lista central de profesionales
+       de prueba; sin la lista, el array queda vacío. */
+    const nombresProfesionalesPrueba = typeof window !== 'undefined' && Array.isArray(window.NexusProfesionales)
+        ? window.NexusProfesionales
+        : [];
+    const profesionales = nombresProfesionalesPrueba.map(function (nombre, indice) {
+        const numero = indice + 1;
+        return {
+            id: 'PRO-' + (numero < 10 ? '0' : '') + numero,
+            nombre: nombre,
+            rol: 'Profesional de prueba',
+            especialidad: '',
+            estado: 'Activo'
+        };
+    });
 
     const patologiaPorServicio = {
         dermatologia: ['Hidradenitis supurativa', 'Psoriasis', 'Dermatitis atópica', 'Vitíligo', 'Alopecia areata', 'Eczema crónico de manos'],
@@ -1203,6 +1212,8 @@
         var servicioSlug = slugifyService(servicioRaw);
         var candidate = {
             nombre: mapping.nombre ? String(row[mapping.nombre] || '').trim() || ('Paciente importado ' + cip) : ('Paciente importado ' + cip),
+            /* #1119: solo el nombre importado de verdad; el relleno visible se queda en `nombre`. */
+            nombreReal: mapping.nombre ? String(row[mapping.nombre] || '').trim() : '',
             cip: cip,
             edad: '',
             sexo: '',
@@ -1501,7 +1512,10 @@
         var orderedMergeKeys = [];
 
         Object.keys(patients).forEach(function (cip) {
-            var base = mergePatientRecord({}, Object.assign({ importSource: 'demo' }, patients[cip]));
+            var demo = Object.assign({ importSource: 'demo' }, patients[cip]);
+            /* #1119: el nombre sintético del paciente de demostración es su nombre real. */
+            if (typeof demo.nombreReal === 'undefined' && typeof demo.nombre === 'string') demo.nombreReal = demo.nombre;
+            var base = mergePatientRecord({}, demo);
             mergedByCip[cip] = base;
             ordered.push(base);
             orderedMergeKeys.push(cip);
@@ -2002,22 +2016,50 @@
         }, true);
     })();
 
+    /* #1115: sugerencias de la barra lateral. Solo `nombreReal`: `nombre`
+       puede ser el relleno «Paciente importado <CIP>» y no debe buscarse ni
+       mostrarse. Datos locales y síncronos; no se exporta. */
+    function listPatientsForSuggestions() {
+        return getAvailablePatients().filter(function (patient) {
+            return patient && patient.cip;
+        }).map(function (patient) {
+            return { id: patient.cip, nombre: patient.nombreReal || '' };
+        });
+    }
+
     function initSidebarSearch() {
         const input = qs('#patientSearch');
         if (!input) return;
-        input.addEventListener('keydown', event => {
-            if (event.key !== 'Enter') return;
-            const cip = input.value.trim();
-            if (cip) {
-                try { sessionStorage.setItem(PENDING_SEARCH_KEY, '1'); } catch (problem) { /* sin aviso: Inicio no abre la ficha */ }
-                goToPatient('farmacia_index.html', { cip: cip });
-            }
-        });
+        function openSidebarPatient(cip) {
+            if (!cip) return;
+            try { sessionStorage.setItem(PENDING_SEARCH_KEY, '1'); } catch (problem) { /* sin aviso: Inicio no abre la ficha */ }
+            goToPatient('farmacia_index.html', { cip: cip });
+        }
         const clearBtn = qs('#clearPatientSearch');
         if (clearBtn) {
             input.addEventListener('input', () => clearBtn.classList.toggle('hidden', !input.value));
             clearBtn.addEventListener('click', () => { input.value = ''; clearBtn.classList.add('hidden'); input.focus(); });
         }
+        /* #1115: un solo buscador en toda la app (misma pieza que Reuma). La
+           pieza va primero: si consume el Enter de una sugerencia activa, el
+           Enter escrito a mano no navega dos veces. Sin pieza no pasa nada. */
+        const buscador = window.NexusBuscadorPacientes;
+        if (buscador && typeof buscador.conectarCampo === 'function') {
+            const controlador = buscador.conectarCampo(input, {
+                obtenerPacientes: listPatientsForSuggestions,
+                id: patient => patient.id,
+                nombre: patient => patient.nombre,
+                alElegir: patient => openSidebarPatient(String(patient.id || '').trim())
+            });
+            document.addEventListener('farmacia:data-imported', () => controlador.refrescar());
+            /* Al cambiar el texto se cierra la lista: una sugerencia de la
+               consulta anterior no debe poder elegirse. */
+            input.addEventListener('input', () => controlador.cerrar());
+        }
+        input.addEventListener('keydown', event => {
+            if (event.key !== 'Enter' || event.defaultPrevented) return;
+            openSidebarPatient(input.value.trim());
+        });
     }
 
     function initContextSummary() {
@@ -3465,4 +3507,28 @@
             return findAvailablePatientByCip(cip);
         }
     };
+
+    /* #1054/#1063: la tabla de la página de profesionales se rellena con la
+       lista central (no con filas fijas en el HTML). Solo actúa si la página
+       trae el tbody; solo con createElement y textContent. */
+    (function rellenarTablaProfesionales() {
+        const tbody = document.getElementById('tbodyProfesionales');
+        if (!tbody) return;
+        clearChildren(tbody);
+        profesionales.forEach(function (profesional) {
+            const fila = document.createElement('tr');
+            [profesional.id, profesional.nombre, profesional.rol, profesional.especialidad || '—'].forEach(function (valor) {
+                const celda = document.createElement('td');
+                celda.textContent = valor;
+                fila.appendChild(celda);
+            });
+            const celdaEstado = document.createElement('td');
+            const etiqueta = document.createElement('span');
+            etiqueta.className = 'nx-etiqueta nx-etiqueta--ok';
+            etiqueta.textContent = profesional.estado;
+            celdaEstado.appendChild(etiqueta);
+            fila.appendChild(celdaEstado);
+            tbody.appendChild(fila);
+        });
+    })();
 })();

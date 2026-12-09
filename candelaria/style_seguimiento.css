@@ -1,0 +1,1337 @@
+/* ========================================
+   ARCHIVO CSS CONSOLIDADO PARA SEGUIMIENTO
+   Combina: style_seguimiento_espa.css + elementos específicos de style_premium.css + optimizaciones profesionales
+   ======================================== */
+
+@layer nx.vendor, nx.tokens, nx.base, nx.piezas, modulo;
+/* Importar estilos base consolidados de primera visita */
+@import url('style_primera_visita.css?v=20261206-via');
+
+@layer modulo {
+/* ========================================
+   ESTILOS ESPECÍFICOS PARA SEGUIMIENTO
+   ======================================== */
+
+/* Destacar inputs readonly con datos históricos del paciente */
+.patient-info-section input[readonly] {
+    background-color: var(--nx-color-modulo-suave);
+    border-color: var(--nx-color-modulo-borde);
+    font-weight: 500;
+    color: var(--nx-color-modulo-texto);
+}
+
+/* Apartados dentro de Pruebas Complementarias */
+.pruebas-apartado {
+    background-color: var(--nx-color-fondo);
+    padding: 16px 20px;
+    margin-bottom: 15px;
+    border-radius: 10px;
+}
+
+.pruebas-apartado h5 {
+    color: var(--nx-color-texto);
+    font-size: 1em;
+    margin-top: 0;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 600;
+}
+
+.pruebas-apartado h5 i {
+    color: var(--nx-color-modulo-texto);
+}
+
+/* Apartados de Índices */
+.indices-apartado {
+    background-color: var(--nx-color-fondo);
+    padding: 16px 20px;
+    margin-bottom: 15px;
+    border-radius: 10px;
+}
+
+.indices-apartado h5 {
+    color: var(--nx-color-texto);
+    font-size: 1em;
+    margin-top: 0;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 600;
+}
+
+.indices-apartado h5 i {
+    color: var(--nx-color-modulo-texto);
+}
+
+/* Nota informativa */
+.info-note {
+    background-color: var(--nx-color-modulo-suave);
+    border: 1px solid var(--nx-color-modulo-borde);
+    border-radius: 6px;
+    padding: 8px 12px;
+    margin-bottom: 15px;
+    font-size: 0.85em;
+    color: var(--nx-color-modulo-texto);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.info-note i {
+    color: var(--nx-color-modulo-texto);
+}
+
+.info-note--sm {
+    font-size: 0.82em;
+    margin-bottom: 6px;
+}
+
+.two-col-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+.inline-icon {
+    vertical-align: middle;
+    margin-right: 8px;
+}
+
+.haq-section-title {
+    color: var(--nx-color-texto);
+    font-weight: 600;
+    margin: 8px 0 4px;
+    font-size: 0.95em;
+}
+
+.scale-hint {
+    margin-top: 6px;
+    padding: 6px 10px;
+    background: var(--nx-color-modulo-suave);
+    border-radius: 6px;
+    font-size: 0.9em;
+}
+
+.form-group-checkbox--top-spaced {
+    margin-top: 10px;
+}
+
+/* Campos readonly de ASDAS (auto-calculados desde homúnculo y analítica) */
+.asdas-readonly-input {
+    background-color: var(--nx-color-aviso-fondo) !important;
+    border-color: var(--nx-color-aviso) !important;
+    font-weight: 600;
+    color: var(--nx-color-aviso) !important;
+    cursor: not-allowed;
+    text-align: center;
+}
+
+/* Resultados de índices destacados */
+.indice-resultado {
+    background-color: var(--nx-color-ok-fondo) !important;
+    border: 2px solid var(--nx-color-ok) !important;
+    font-size: 1em !important;
+    font-weight: bold !important;
+    color: var(--nx-color-ok) !important;
+    text-align: center;
+    padding: 8px !important;
+    border-radius: 8px;
+    cursor: not-allowed;
+}
+
+/* C2 G4-2 (#612): the DAPSA numeric total must not read as a green "good"
+   clinical result. Scoped to #dapsaResult only; the shared .indice-resultado
+   rule above still styles every other index field. Neutral surface, neutral
+   border, legible dark text at blank/Incompleto and at every computed category. */
+#dapsaResult.indice-resultado {
+    background-color: var(--nx-color-superficie-suave) !important;
+    border: 2px solid var(--nx-color-tenue) !important;
+    color: var(--nx-color-texto) !important;
+}
+
+/* Campos condicionales ocultos por defecto */
+.conditional-field-hidden {
+    display: none !important;
+    margin-top: 15px;
+}
+
+/* Animaciones adicionales para secciones colapsables */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes expandHeight {
+    from {
+        max-height: 0;
+        opacity: 0;
+    }
+
+    to {
+        max-height: 1000px;
+        opacity: 1;
+    }
+}
+
+/* Mejorar transición de secciones colapsables */
+.collapsible-content {
+    transition: max-height 0.4s ease-out, opacity 0.3s ease-out, padding 0.4s ease-out, content-visibility 0.4s allow-discrete;
+    opacity: 0;
+    overflow: hidden;
+}
+
+.collapsible-header.active+.collapsible-content {
+    opacity: 1;
+    animation: expandHeight 0.4s ease-out;
+}
+
+/* Asegurar que las secciones colapsables funcionen correctamente */
+.collapsible-section {
+    overflow: hidden;
+    border-radius: 12px;
+}
+
+.collapsible-header {
+    position: relative;
+    z-index: 2;
+    user-select: none;
+}
+
+.collapsible-header:focus {
+    outline: 2px solid var(--nx-color-principal);
+    outline-offset: 2px;
+}
+
+/* Ajuste específico para el icono del usuario en datos del paciente */
+.patient-info-section :is(.section-title, .seccion-titulo) i.fa-user-check {
+    color: var(--nx-color-modulo-texto);
+}
+
+/* Contenedor para Manifestaciones y Comorbilidades lado a lado */
+.manifestaciones-comorbilidades-container {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 22px;
+    margin-bottom: 22px;
+}
+
+.form-group-toggle-buttons.half-width {
+    margin-bottom: 0;
+}
+
+/* Switch de Continuar/Cambiar Tratamiento */
+.treatment-switch-container {
+    margin-bottom: 30px;
+}
+
+.switch-buttons-group {
+    display: flex;
+    gap: 15px;
+    margin-top: 10px;
+}
+
+.switch-btn {
+    flex: 1;
+    background-color: var(--nx-color-superficie-suave);
+    color: var(--nx-color-texto-suave);
+    border: 2px solid var(--nx-color-borde);
+    padding: 12px 18px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 0.95em;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+}
+
+.switch-btn:hover {
+    background-color: var(--nx-color-superficie-suave);
+    border-color: var(--nx-color-tenue);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px color-mix(in srgb, var(--nx-color-texto) 10%, transparent);
+}
+
+.switch-btn.active {
+    background-color: var(--nx-color-ok);
+    color: var(--nx-color-sobre-principal);
+    border-color: var(--nx-color-ok);
+    box-shadow: 0 4px 12px color-mix(in srgb, var(--nx-color-ok) 30%, transparent);
+}
+
+.switch-btn i {
+    font-size: 1.2em;
+}
+
+/* Secciones de contenido de tratamiento */
+.treatment-content-section {
+    margin-top: 25px;
+}
+
+/* ========================================
+   MDA (MINIMAL DISEASE ACTIVITY) - APs
+   ======================================== */
+
+.mda-criterios-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.mda-criterio {
+    background: var(--nx-color-superficie);
+    border: 2px solid var(--nx-color-borde);
+    border-radius: 10px;
+    padding: 10px 12px;
+    display: grid;
+    grid-template-columns: auto 1fr auto auto;
+    align-items: center;
+    gap: 12px;
+    transition: all 0.3s ease;
+    font-size: 0.9em;
+}
+
+.mda-criterio:hover {
+    box-shadow: 0 4px 12px color-mix(in srgb, var(--nx-color-texto) 8%, transparent);
+    transform: translateY(-2px);
+}
+
+.mda-criterio-icon {
+    font-size: 1.2em;
+    color: var(--nx-color-texto-suave);
+}
+
+.mda-criterio-text {
+    font-weight: 600;
+    color: var(--nx-color-texto-suave);
+    font-size: 0.9em;
+}
+
+.mda-criterio-valor {
+    background: var(--nx-color-fondo);
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-weight: 700;
+    color: var(--nx-color-info);
+    font-size: 0.95em;
+    min-width: 45px;
+    text-align: center;
+}
+
+.mda-criterio-status {
+    font-size: 1.4em;
+    font-weight: 700;
+}
+
+.mda-resultado-box {
+    background: linear-gradient(135deg, var(--nx-color-fondo) 0%, var(--nx-color-superficie) 100%);
+    border: 3px solid var(--nx-color-borde);
+    border-radius: 12px;
+    padding: 14px;
+    margin-top: 15px;
+}
+
+.mda-resultado-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+.mda-resultado-label {
+    font-size: 1em;
+    font-weight: 600;
+    color: var(--nx-color-texto-suave);
+}
+
+.mda-resultado-score {
+    font-size: 1.5em;
+    font-weight: 700;
+    color: var(--nx-color-info);
+}
+
+.mda-resultado-status {
+    padding: 12px;
+    border-radius: 10px;
+    text-align: center;
+    font-size: 1.1em;
+    font-weight: 700;
+    color: var(--nx-color-texto);
+    background: var(--nx-color-fondo);
+    border: 1px solid var(--nx-color-borde);
+    transition: all 0.3s ease;
+}
+
+/* ========================================
+   RAPID3 (ROUTINE ASSESSMENT OF PATIENT INDEX DATA 3)
+   ======================================== */
+
+.rapid3-components {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    margin-bottom: 25px;
+}
+
+.rapid3-components--spaced {
+    margin-top: 15px;
+}
+
+.rapid3-component {
+    background: var(--nx-color-superficie);
+    border: 2px solid var(--nx-color-borde);
+    border-radius: 10px;
+    padding: 14px;
+    text-align: center;
+    transition: all 0.3s ease;
+}
+
+.rapid3-component:hover {
+    box-shadow: 0 4px 12px color-mix(in srgb, var(--nx-color-texto) 8%, transparent);
+    transform: translateY(-2px);
+    border-color: var(--nx-color-principal);
+}
+
+.rapid3-component-label {
+    display: block;
+    font-size: 0.85em;
+    color: var(--nx-color-texto-suave);
+    margin-bottom: 10px;
+    font-weight: 600;
+}
+
+.rapid3-component-valor {
+    font-size: 1.6em;
+    font-weight: 700;
+    color: var(--nx-color-principal);
+    display: block;
+}
+
+.rapid3-resultado-box {
+    background: linear-gradient(135deg, var(--nx-color-principal-suave) 0%, var(--nx-color-principal-suave) 100%);
+    border: 3px solid var(--nx-color-principal);
+    border-radius: 12px;
+    padding: 14px;
+    margin-top: 20px;
+}
+
+.rapid3-resultado-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+}
+
+.rapid3-resultado-label {
+    font-size: 1em;
+    font-weight: 600;
+    color: var(--nx-color-principal);
+}
+
+.rapid3-resultado-score {
+    font-size: 1.8em;
+    font-weight: 700;
+    color: var(--nx-color-principal);
+}
+
+.rapid3-resultado-categoria {
+    padding: 10px;
+    border-radius: 8px;
+    text-align: center;
+    font-size: 0.95em;
+    font-weight: 700;
+    background: linear-gradient(135deg, var(--nx-color-principal) 0%, var(--nx-color-principal-suave) 100%);
+    color: var(--nx-color-principal);
+    box-shadow: 0 3px 10px color-mix(in srgb, var(--nx-color-principal) 20%, transparent);
+}
+
+/* ========================================
+   HAQ-DI (HEALTH ASSESSMENT QUESTIONNAIRE)
+   ======================================== */
+
+.haq-categories {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    margin-bottom: 25px;
+}
+
+.haq-category {
+    background: var(--nx-color-superficie);
+    border: 2px solid var(--nx-color-borde);
+    border-radius: 10px;
+    padding: 14px;
+    transition: all 0.3s ease;
+}
+
+.haq-category:hover {
+    box-shadow: 0 4px 12px color-mix(in srgb, var(--nx-color-texto) 8%, transparent);
+    border-color: var(--nx-color-modulo-texto);
+}
+
+.haq-category-title {
+    display: block;
+    font-weight: 700;
+    color: var(--nx-color-info);
+    margin-bottom: 10px;
+    font-size: 0.95em;
+}
+
+.haq-score {
+    width: 100%;
+    padding: 8px 10px;
+    border: 2px solid var(--nx-color-borde);
+    border-radius: 8px;
+    font-size: 0.9em;
+    font-weight: 600;
+    color: var(--nx-color-texto-suave);
+    background: var(--nx-color-superficie);
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.haq-score:hover {
+    border-color: var(--nx-color-modulo-texto);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--nx-color-info) 10%, transparent);
+}
+
+.haq-score:focus {
+    border-color: var(--nx-color-principal);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--nx-color-info) 15%, transparent);
+    outline: none;
+}
+
+.haq-aids {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 8px;
+    font-size: 0.85em;
+    color: var(--nx-color-texto-suave);
+    font-weight: 600;
+    cursor: pointer;
+    user-select: none;
+}
+
+.haq-aid {
+    width: 18px;
+    height: 18px;
+    cursor: pointer;
+}
+
+.haq-resultado-box {
+    background: linear-gradient(135deg, var(--nx-color-info-fondo) 0%, var(--nx-color-info-fondo) 100%);
+    border: 3px solid var(--nx-color-modulo-texto);
+    border-radius: 12px;
+    padding: 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 20px;
+}
+
+.haq-resultado-label {
+    font-size: 1.05em;
+    font-weight: 600;
+    color: var(--nx-color-modulo-texto);
+}
+
+.haq-resultado-score {
+    font-size: 2em;
+    font-weight: 700;
+    color: var(--nx-color-modulo-texto);
+}
+
+.haq-resultado-interpretacion {
+    font-size: 0.85em;
+    color: var(--nx-color-modulo-texto);
+    margin-left: 20px;
+    font-weight: 600;
+}
+
+/* ========================================
+   LEI (LEEDS ENTHESITIS INDEX)
+   ======================================== */
+
+.lei-section {
+    background: var(--nx-color-superficie);
+    border: 2px solid var(--nx-color-info-borde);
+    border-radius: 10px;
+    padding: 14px;
+    margin-bottom: 20px;
+}
+
+.lei-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px 30px;
+    margin-bottom: 15px;
+}
+
+.lei-point {
+    width: 20px;
+    height: 20px;
+    cursor: pointer;
+}
+
+.lei-resultado-box {
+    background: linear-gradient(135deg, var(--nx-color-aviso-fondo) 0%, var(--nx-color-aviso-fondo) 100%);
+    border: 3px solid var(--nx-color-aviso);
+    border-radius: 12px;
+    padding: 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.lei-resultado-label {
+    font-size: 1em;
+    font-weight: 600;
+    color: var(--nx-color-aviso);
+}
+
+.lei-resultado-score {
+    font-size: 1.8em;
+    font-weight: 700;
+    color: var(--nx-color-aviso);
+}
+
+/* ========================================
+   PSORIASIS ASSESSMENT (PASI/BSA)
+   ======================================== */
+
+.psoriasis-assessment-section {
+    background: var(--nx-color-aviso-fondo);
+    border: 2px solid var(--nx-color-aviso-borde);
+    border-radius: 10px;
+    padding: 14px;
+    margin-top: 20px;
+}
+
+.psoriasis-assessment-section h6 {
+    color: var(--nx-color-aviso);
+    font-size: 0.95em;
+    margin: 0 0 15px 0;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.psoriasis-assessment-section h6 i {
+    color: var(--nx-color-aviso);
+}
+
+/* ========================================
+   RESPONSIVE ADJUSTMENTS FOR APs COMPONENTS
+   ======================================== */
+
+@media (max-width: 992px) {
+
+    .pruebas-apartado,
+    .indices-apartado {
+        padding: 16px 20px;
+    }
+
+    .manifestaciones-comorbilidades-container {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+
+    .switch-buttons-group {
+        flex-direction: column;
+    }
+
+    .mda-criterios-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .rapid3-components {
+        grid-template-columns: 1fr;
+        gap: 15px;
+    }
+
+    .lei-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+}
+
+@media (max-width: 576px) {
+
+    .pruebas-apartado h5,
+    .indices-apartado h5 {
+        font-size: 1.1em;
+    }
+
+    .indice-resultado {
+        font-size: 1.1em !important;
+    }
+
+    .switch-btn {
+        padding: 12px 15px;
+        font-size: 0.95em;
+    }
+
+    .mda-criterio {
+        grid-template-columns: auto 1fr;
+        gap: 10px;
+    }
+
+    .mda-criterio-valor {
+        grid-column: 1;
+        grid-row: 2;
+    }
+
+    .mda-criterio-status {
+        grid-column: 2;
+        grid-row: 2;
+        justify-self: end;
+    }
+
+    .mda-resultado-content {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+    }
+
+    .rapid3-component-valor {
+        font-size: 1.6em;
+    }
+
+    .rapid3-resultado-score {
+        font-size: 1.8em;
+    }
+
+    .haq-resultado-box {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+    }
+
+    .haq-resultado-interpretacion {
+        margin-left: 0;
+    }
+
+    .lei-resultado-box {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+    }
+}
+
+/* ========================================
+   OPTIMIZACIONES DESKTOP FIRST (1200px+)
+   ======================================== */
+
+@media (min-width: 1200px) {
+
+    /* MDA: 3 columnas para mejor aprovechamiento */
+    .mda-criterios-grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 18px;
+    }
+
+    /* RAPID3: mantener 3 columnas pero con más espacio */
+    .rapid3-components {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 25px;
+    }
+
+    /* Grids de formulario: 3 columnas en desktop */
+    
+
+    /* LEI: 3 columnas para compactar */
+    .lei-grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 18px 35px;
+    }
+
+    /* Psoriasis: mantener 2 columnas pero con más espacio */
+
+    /* HAQ: mostrar 2 categorías por fila */
+    .haq-categories {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 20px 30px;
+    }
+
+    /* Aumentar tamaños de fuente para desktop */
+
+    :is(.section-title, .seccion-titulo) {
+        font-size: 1.7em;
+    }
+
+    .collapsible-header {
+        font-size: 1.35em;
+        padding: 16px 24px;
+    }
+
+    h5 {
+        font-size: 1.25em;
+    }
+
+    
+
+    /* Optimizar espaciado de secciones */
+    .collapsible-section {
+        margin-bottom: 22px;
+    }
+
+    .indices-apartado {
+        padding: 22px 28px;
+    }
+
+    /* Biomarkers en fila horizontal */
+    .biomarkers-grid {
+        grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+        gap: 24px;
+    }
+
+    /* Metrología: 2 columnas para medidas */
+    
+
+    
+}
+
+/* ========================================
+   POST-HOMÚNCULO STACK LAYOUT
+   ======================================== */
+
+.post-homunculus-stack {
+    margin-top: 35px;
+    display: flex;
+    flex-direction: column;
+    gap: 30px;
+}
+
+/* ========================================
+   ENTESITIS MEJORADA
+   ======================================== */
+
+.entesitis-title {
+    color: var(--nx-color-info);
+    font-size: 1.15em;
+    margin: 35px 0 15px 0;
+    font-weight: 600;
+}
+
+.entesitis-section {
+    background: var(--nx-color-superficie);
+    border: 2px solid var(--nx-color-info-borde);
+    border-radius: 10px;
+    padding: 14px;
+    margin-bottom: 25px;
+}
+
+.entesitis-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px 20px;
+    margin-bottom: 20px;
+}
+
+/* ========================================
+   DESCRIPCIÓN DOLOR PERIFÉRICO
+   ======================================== */
+
+.dolor-periferico-description {
+    background: var(--nx-color-aviso-fondo);
+    border: 2px solid var(--nx-color-aviso-borde);
+    border-radius: 10px;
+    padding: 14px;
+    margin: 15px 0;
+}
+
+.dolor-periferico-description label {
+    font-weight: 700;
+    color: var(--nx-color-aviso);
+    margin-bottom: 10px;
+}
+
+.dolor-periferico-description textarea {
+    border-color: var(--nx-color-aviso-borde);
+    background: var(--nx-color-superficie);
+}
+
+.dolor-periferico-description textarea:focus {
+    border-color: var(--nx-color-aviso);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--nx-color-aviso) 10%, transparent);
+}
+
+/* ========================================
+   METROLOGÍA MEJORADA
+   ======================================== */
+
+.metrologia-subtitle {
+    color: var(--nx-color-texto-suave);
+    font-size: 1em;
+    margin: 18px 0 12px 0;
+    font-weight: 600;
+    border-bottom: 2px solid var(--nx-color-borde);
+    padding-bottom: 6px;
+}
+
+.metrologia-subtitle:first-of-type {
+    margin-top: 8px;
+}
+
+/* ========================================
+   BASDAI (Bath Ankylosing Spondylitis Disease Activity Index)
+   ======================================== */
+
+.espa-only {
+    display: none;
+}
+
+.espa-only.show {
+    display: block;
+}
+
+.aps-only {
+    display: none;
+}
+
+.aps-only.show {
+    display: block;
+}
+.les-only {
+    display: none;
+}
+
+.les-only.show {
+    display: block;
+}
+
+.sjogren-only {
+    display: none;
+}
+
+.sjogren-only.show {
+    display: block;
+}
+
+/* ========================================
+   FORM GRID ESPECÍFICO PARA CONSTANTES VITALES
+   ======================================== */
+
+.constantes-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+    margin-bottom: 25px;
+}
+
+.sintomas-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 20px;
+    margin-bottom: 25px;
+}
+
+/* ========================================
+   INPUTS READONLY ESPECÍFICOS
+   ======================================== */
+
+.patient-info-section input[readonly],
+.readonly-input {
+    background-color: var(--nx-color-fondo);
+    border-color: var(--nx-color-tenue);
+}
+
+/* ========================================
+   MEJORAS VISUALES DEL HOMÚNCULO ESPECÍFICAS
+   ======================================== */
+
+.homunculus-scores {
+    background: linear-gradient(135deg, var(--nx-color-fondo) 0%, var(--nx-color-superficie) 100%);
+    padding: 12px 18px;
+    border-radius: 10px;
+    border: 2px solid var(--nx-color-borde);
+    box-shadow: 0 2px 8px color-mix(in srgb, var(--nx-color-texto) 5%, transparent);
+}
+
+.score-label {
+    font-weight: 600;
+}
+
+.homunculus-double-mark-box {
+    background: linear-gradient(135deg, var(--nx-color-aviso-fondo) 0%, var(--nx-color-aviso-fondo) 100%);
+    border: 2px solid var(--nx-color-aviso);
+    padding: 12px 18px;
+    border-radius: 12px;
+    margin-bottom: 15px;
+    font-weight: 600;
+    color: var(--nx-color-aviso);
+    box-shadow: 0 3px 10px color-mix(in srgb, var(--nx-color-aviso) 20%, transparent);
+    display: flex;
+    align-items: center;
+}
+
+.clear-btn {
+    background: linear-gradient(135deg, var(--nx-color-tenue) 0%, var(--nx-color-tenue) 100%);
+    transition: all 0.3s ease;
+}
+
+.clear-btn:hover {
+    background: linear-gradient(135deg, var(--nx-color-error) 0%, var(--nx-color-error) 100%);
+    transform: scale(1.02);
+    box-shadow: 0 4px 15px color-mix(in srgb, var(--nx-color-error) 30%, transparent);
+}
+
+.entesitis-column {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+/* ========================================
+   AR-ONLY VISIBILITY
+   ======================================== */
+.ar-only {
+    display: none;
+}
+
+.ar-only.show {
+    display: block;
+}
+
+/* Categoría de actividad del índice (texto coloreado) */
+.indice-categoria {
+    font-size: 1.05em;
+    font-weight: 700;
+    padding: 4px 12px;
+    border-radius: 8px;
+    display: inline-block;
+    margin-top: 4px;
+    transition: all 0.3s ease;
+}
+
+/* T3 #612: DAPSA-only accessible category feedback. Scoped to DAPSA so shared
+   .indice-categoria / other indices (CASPAR, ASDAS, CDAI, ...) are unchanged.
+   Meaning is carried by the explicit text and a uniform neutral pill; the
+   dashed outline distinguishes the non-evaluable state without relying on
+   colour or implying a good/bad therapeutic reading. */
+.dapsa-categoria-feedback {
+    margin-top: 6px;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.dapsa-categoria-feedback .dapsa-categoria-prefix {
+    margin-right: 6px;
+    font-size: 0.95em;
+    font-weight: 600;
+    color: var(--nx-color-texto);
+}
+
+#dapsaCategoria.dapsa-categoria {
+    margin-top: 0;
+    color: var(--nx-color-texto);
+    background-color: var(--nx-color-superficie-suave);
+    border: 2px solid var(--nx-color-tenue);
+}
+
+#dapsaCategoria.dapsa-categoria[data-dapsa-estado="incompleto"] {
+    color: var(--nx-color-texto-suave);
+    background-color: var(--nx-color-superficie);
+    border-color: var(--nx-color-tenue);
+    border-style: dashed;
+}
+
+/* ========================================
+   ACR/EULAR Criteria Groups
+   ======================================== */
+
+.acr-criterio-group {
+    margin-bottom: 12px;
+    padding: 10px 12px;
+    background: var(--nx-color-fondo);
+    border-radius: 8px;
+}
+
+.acr-criterio-label {
+    display: block;
+    font-size: 1.05em;
+    font-weight: 700;
+    color: var(--nx-color-info);
+    margin-bottom: 8px;
+}
+
+.acr-criterio-label i {
+    color: var(--nx-color-info);
+    margin-right: 6px;
+    font-size: 1.1em;
+}
+
+.criterio-acr-select {
+    width: 100%;
+    padding: 8px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--nx-color-borde);
+    font-size: 0.95em;
+    background: var(--nx-color-superficie);
+    cursor: pointer;
+    transition: border-color 0.2s;
+}
+
+.criterio-acr-select:focus {
+    border-color: var(--nx-color-info);
+    outline: none;
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--nx-color-info) 15%, transparent);
+}
+
+/* ========================================
+   MDHAQ (RAPID3 Función Física)
+   ======================================== */
+
+.mdhaq-questions {
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--nx-color-borde);
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.mdhaq-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 5px 10px;
+    background: var(--nx-color-superficie);
+    gap: 10px;
+    border-bottom: 1px solid var(--nx-color-borde);
+}
+
+.mdhaq-item:last-child {
+    border-bottom: none;
+}
+
+.mdhaq-item:nth-child(even) {
+    background: var(--nx-color-fondo);
+}
+
+.mdhaq-item label {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-size: 0.85em;
+    color: var(--nx-color-texto);
+    line-height: 1.25;
+    margin: 0;
+}
+
+/*
+ * Shared .custom-select is width: 100%; constrain it locally so MDHAQ labels stay readable.
+ */
+.mdhaq-item .custom-select {
+    flex: 0 0 auto;
+    width: 96px;
+    min-width: 96px;
+}
+
+.mdhaq-select {
+    width: 48px;
+    min-width: 48px;
+    padding: 3px 4px;
+    border: 1px solid var(--nx-color-borde);
+    border-radius: 4px;
+    font-size: 0.9em;
+    font-weight: 600;
+    text-align: center;
+    background: var(--nx-color-superficie);
+    cursor: pointer;
+    transition: border-color 0.2s;
+}
+
+.mdhaq-select:focus {
+    border-color: var(--nx-color-info);
+    outline: none;
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--nx-color-info) 12%, transparent);
+}
+
+/* ============================================
+   BADGE PREBIOLÓGICO
+   ============================================ */
+.prebiologic-badge {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 4px;
+    font-size: 0.85em;
+    font-weight: 600;
+    white-space: nowrap;
+    vertical-align: middle;
+}
+
+.badge-apto {
+    background-color: var(--nx-color-ok);
+    color: var(--nx-color-sobre-principal);
+}
+
+.badge-en-curso {
+    background-color: var(--nx-color-aviso);
+    color: var(--nx-color-texto);
+}
+
+.badge-no-apto {
+    background-color: var(--nx-color-error);
+    color: var(--nx-color-sobre-principal);
+}
+
+.badge-no-evaluado {
+    background-color: var(--nx-color-tenue);
+    color: var(--nx-color-sobre-principal);
+}
+
+.patient-prebiologic-badge {
+    margin-bottom: 10px;
+}
+
+/* Contrato explicito de unidades PCR (#443 / SIL-REV-006) */
+.pcr-unit-select {
+    max-width: 140px;
+}
+
+.pcr-unit-mirror {
+    font-weight: 600;
+    color: var(--nx-color-aviso);
+}
+
+.pcr-conversion-note {
+    display: block;
+    margin-top: 4px;
+    font-size: 0.85em;
+    color: var(--nx-color-info);
+    background-color: var(--nx-color-info-fondo);
+    border-radius: 6px;
+    padding: 4px 8px;
+}
+
+.pcr-conversion-note[hidden] {
+    display: none;
+}
+
+/* ============================================================
+   Autocompletado de fármacos desde el catálogo publicado
+   (TRAIN-NEXUS-CLINICAL-SAFETY-REUMA-06 / ticket #444)
+   ============================================================ */
+.drug-autocomplete {
+    position: relative;
+    flex: 1 1 220px;
+    min-width: 180px;
+}
+
+.treatment-controls-improved .drug-autocomplete {
+    flex: 1 1 200px;
+    min-width: 160px;
+}
+
+.drug-autocomplete__input {
+    width: 100%;
+    padding: 8px 12px;
+    border-radius: 10px;
+    border: 1px solid color-mix(in srgb, var(--nx-color-tenue) 35%, transparent);
+    background: var(--nx-color-superficie);
+    font-size: 0.9rem;
+    color: var(--nx-color-texto);
+}
+
+.treatment-controls-improved .drug-autocomplete__input {
+    padding: 10px 14px;
+    border-radius: 12px;
+    box-shadow: 0 2px 4px color-mix(in srgb, var(--nx-color-texto) 5%, transparent);
+}
+
+.drug-autocomplete__input:focus {
+    outline: none;
+    border-color: var(--nx-color-principal);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--nx-color-principal) 15%, transparent);
+}
+
+.drug-autocomplete__input:disabled {
+    background: var(--nx-color-superficie-suave);
+    color: var(--nx-color-texto-suave);
+    cursor: not-allowed;
+}
+
+.drug-autocomplete__list {
+    position: fixed;
+    z-index: 60;
+    top: calc(100% + 4px);
+    left: 0;
+    right: 0;
+    max-height: 240px;
+    overflow-y: auto;
+    background: var(--nx-color-superficie);
+    border: 1px solid color-mix(in srgb, var(--nx-color-tenue) 45%, transparent);
+    border-radius: 10px;
+    box-shadow: 0 12px 26px color-mix(in srgb, var(--nx-color-texto) 18%, transparent);
+}
+
+.drug-autocomplete__list[hidden] {
+    display: none;
+}
+
+.drug-autocomplete__item {
+    display: block;
+    width: 100%;
+    padding: 8px 12px;
+    border: none;
+    background: transparent;
+    text-align: left;
+    font-size: 0.88rem;
+    color: var(--nx-color-texto);
+    cursor: pointer;
+}
+
+.drug-autocomplete__item:hover,
+.drug-autocomplete__item.is-active {
+    background: var(--nx-color-info-fondo);
+}
+
+.drug-autocomplete__item--clear {
+    color: var(--nx-color-texto-suave);
+    font-style: italic;
+}
+
+.drug-autocomplete__name {
+    display: block;
+}
+
+.drug-autocomplete__detalle {
+    display: block;
+    margin-top: 2px;
+    font-size: 0.78rem;
+    color: var(--nx-color-texto-suave);
+}
+
+/* Tramo 7 (#956): estilos que estaban en `style=` de seguimiento.html (mismos nombres que en style_primera_visita.css). */
+.pv-peso-titulo {
+    margin-top: 12px;
+}
+
+.pv-campo-extra {
+    margin-top: 10px;
+}
+
+.treatment-dose-input--debajo {
+    margin-top: 4px;
+}
+
+/* tramo 7: el nombre de la patología dentro del título del catálogo */
+.nx-cabecera__titulo .highlight {
+    color: var(--nx-color-modulo-texto);
+}
+}

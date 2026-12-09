@@ -1,0 +1,5145 @@
+@layer nx.vendor, nx.tokens, nx.base, nx.piezas, modulo;
+@layer modulo {
+/* Farmacia Hospitalaria v0.1 — estilos del módulo.
+   Extiende style.css y reutiliza paleta SES: --ses-green #008777. */
+
+.farmacia-paciente {
+    padding: var(--spacing-xl, 32px);
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    background-color: var(--nx-color-fondo);
+    min-height: 100vh;
+}
+
+.demo-banner {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 13px 18px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, var(--nx-color-aviso-fondo), var(--nx-color-aviso-fondo));
+    border: 1px solid var(--nx-color-aviso-borde);
+    color: var(--nx-color-aviso);
+    font-size: 0.85rem;
+    line-height: 1.55;
+}
+
+.demo-banner i { color: var(--nx-color-aviso); margin-top: 2px; }
+
+.module-hero .patient-name { margin-bottom: 6px; }
+.hero-eyebrow {
+    margin: 0 0 4px;
+    font-size: 0.75rem;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--nx-color-modulo-texto);
+}
+.hero-description { margin: 0; color: var(--nx-color-texto-suave); line-height: 1.6; max-width: 62ch; }
+.patient-status-badge--demo { background: var(--nx-color-modulo-suave); color: var(--nx-color-modulo-texto); }
+
+/* --- Hero de inicio de módulo (coherencia con estilo Reuma) --- */
+
+.patient-header-card.module-hero {
+    background: var(--nx-color-superficie);
+    border-radius: 24px;
+    box-shadow: 0 24px 48px color-mix(in srgb, var(--nx-color-texto) 8%, transparent);
+    border: 1px solid color-mix(in srgb, var(--nx-color-tenue) 18%, transparent);
+    padding: 28px 32px;
+}
+
+.module-hero .patient-header-main {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.module-hero .patient-info {
+    flex: 1 1 auto;
+    min-width: 200px;
+}
+
+.module-hero .patient-id-badge {
+    display: inline-block;
+    margin-bottom: 8px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: var(--nx-color-modulo-suave);
+    color: var(--nx-color-modulo-texto);
+    font-size: 0.82rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+}
+
+.module-hero .patient-name {
+    margin: 0 0 10px;
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: var(--nx-color-texto);
+    line-height: 1.2;
+}
+
+.module-hero .hero-description {
+    margin: 0;
+    color: var(--nx-color-texto-suave);
+    line-height: 1.6;
+    max-width: 62ch;
+}
+
+.patient-status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 700;
+}
+
+.patient-status-badge .status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.dashboard-card{
+    background: var(--nx-color-superficie);
+    border-radius: var(--radius-lg, 16px);
+    box-shadow: var(--shadow-md, 0 4px 6px color-mix(in srgb, var(--nx-color-texto) 8%, transparent));
+    border: 1px solid var(--nx-color-borde);
+    padding: 24px;
+}
+
+.dashboard-card { position: relative; }
+
+.card-title,
+.section-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 16px;
+    color: var(--nx-color-texto);
+    font-size: 1rem;
+    font-weight: 700;
+}
+
+.card-title--tight { margin-top: 4px; }
+
+.card-title i,
+.section-title i {
+    width: 32px;
+    height: 32px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    color: var(--nx-color-modulo-texto);
+    background: var(--nx-color-modulo-suave);
+}
+.search-card__hint { margin: 10px 0 0; color: var(--nx-color-texto-suave); font-size: 0.82rem; }
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 11px 18px;
+    border-radius: 12px;
+    border: 1px solid transparent;
+    cursor: pointer;
+    font: inherit;
+    font-size: 0.9rem;
+    font-weight: 700;
+    text-decoration: none;
+    transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+}
+.btn:hover { transform: translateY(-1px); box-shadow: 0 10px 20px color-mix(in srgb, var(--nx-color-texto) 10%, transparent); }
+.btn-primary { background: var(--nx-color-principal); color: var(--nx-color-sobre-principal); }
+.btn-primary:hover { background: var(--nx-color-principal-hover); }
+.btn-secondary { background: var(--nx-color-principal-suave); color: var(--nx-color-principal); border-color: color-mix(in srgb, var(--nx-color-principal) 24%, transparent); }
+.btn-outline { background: var(--nx-color-superficie); color: var(--nx-color-texto-suave); border-color: var(--nx-color-borde); }
+
+.quick-view-panel{ animation: farmaciaFadeIn 0.22s ease; }
+@keyframes farmaciaFadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+.info-grid,
+.longitudinal-resumen,
+.resumen-datos {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 12px;
+}
+.info-field,
+.dato-resumen {
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: var(--nx-color-fondo);
+    border: 1px solid var(--nx-color-borde);
+}
+.info-field__label,
+.dato-resumen__etiqueta {
+    display: block;
+    margin-bottom: 4px;
+    color: var(--nx-color-texto-suave);
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+.info-field__value,
+.dato-resumen__valor { display: block; color: var(--nx-color-texto); font-weight: 700; font-size: 1.05rem; line-height: 1.45; }
+
+.required { color: var(--nx-color-error); }
+.warning-box { padding: 12px 14px; border-radius: 12px; background: var(--nx-color-aviso-fondo); color: var(--nx-color-aviso); border: 1px solid var(--nx-color-aviso-borde); }
+
+.action-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 14px;
+}
+.action-card__title { font-weight: 800; color: var(--nx-color-texto); }
+
+.timeline { position: relative; padding-left: 28px; }
+.timeline::before { content: ''; position: absolute; left: 8px; top: 0; bottom: 0; width: 2px; background: var(--nx-color-superficie-suave); }
+.timeline-item { position: relative; margin-bottom: 22px; }
+.timeline-marker { position: absolute; left: -28px; top: 2px; width: 12px; height: 12px; border-radius: 999px; background: var(--nx-color-modulo-texto); border: 3px solid var(--nx-color-superficie); box-shadow: 0 1px 2px color-mix(in srgb, var(--nx-color-texto) 12%, transparent); }
+.timeline-date { color: var(--nx-color-texto-suave); font-size: 0.82rem; margin-bottom: 2px; }
+.timeline-title { font-weight: 800; color: var(--nx-color-texto); margin-bottom: 4px; }
+.timeline-description { color: var(--nx-color-texto-suave); font-size: 0.88rem; line-height: 1.45; }
+
+.data-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+.data-table th { padding: 10px 12px; text-align: left; color: var(--nx-color-texto-suave); background: var(--nx-color-fondo); border-bottom: 2px solid var(--nx-color-borde); font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.06em; }
+.data-table td { padding: 11px 12px; border-bottom: 1px solid var(--nx-color-borde); color: var(--nx-color-texto); }
+.data-table tr:hover td { background: var(--nx-color-modulo-suave); }
+
+/* --- Overlay quick-view (Farmacia) --- */
+
+#fhQuickViewPanel.quick-view-panel {
+    background: var(--nx-color-superficie);
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+#fhQuickViewPanel.quick-view-panel .results-header {
+    flex-shrink: 0;
+    background: var(--nx-color-superficie);
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    padding: 20px 24px;
+    z-index: 2;
+}
+
+#fhQuickViewPanel.quick-view-panel .results-content {
+    overflow-y: auto;
+    flex: 1;
+    min-height: 0;
+    padding: 0 24px 24px;
+}
+
+/* Issue #356 R3: keep the Quick View action row fully visible at open on
+   desktop. When the panel content is taller than the visible scroll area,
+   the actions stick to the bottom of the Quick View scroll area instead of
+   being partially clipped by the panel edge. Same actions, same order,
+   same destinations; layout/ergonomics only. */
+@media (min-width: 769px) {
+    #fhQvActions {
+        position: sticky;
+        bottom: 0;
+        background: var(--nx-color-superficie);
+        padding: 8px 0;
+    }
+}
+
+.fh-overlay-card {
+    background: var(--nx-color-superficie);
+    border-radius: 14px;
+    border: 1px solid var(--nx-color-borde);
+    padding: 20px;
+}
+
+.fh-overlay-card__summary {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.fh-overlay-card__summary .patient-avatar {
+    width: 64px;
+    height: 64px;
+    background: var(--nx-color-modulo-suave);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.fh-overlay-card__summary .patient-avatar i {
+    font-size: 1.6rem;
+    color: var(--nx-color-modulo-texto);
+}
+
+.fh-overlay-card__info {
+    flex: 1;
+    min-width: 200px;
+}
+
+.fh-overlay-card__info .patient-id-badge {
+    display: inline-block;
+    margin-bottom: 4px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--nx-color-modulo-suave);
+    color: var(--nx-color-modulo-texto);
+    font-size: 0.82rem;
+    font-weight: 700;
+}
+
+.fh-overlay-card__info .patient-name {
+    margin: 0 0 8px;
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: var(--nx-color-texto);
+    line-height: 1.2;
+}
+
+.fh-overlay-card__info .patient-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    color: var(--nx-color-texto-suave);
+    font-size: 0.9rem;
+}
+
+.fh-overlay-card__info .patient-meta span {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.fh-overlay-card__info .patient-meta i {
+    color: var(--nx-color-texto-suave);
+}
+
+.fh-overlay-card__summary > .status-badge {
+    flex-shrink: 0;
+}
+
+.fh-overlay-card__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+/* 768px max-width: overlay panel takes full width on mobile */
+@media (max-width: 768px) {
+    #fhQuickViewPanel.quick-view-panel {
+        max-height: calc(100vh - 48px);
+        border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    }
+
+    .fh-overlay-card__summary {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    #fhQvActions {
+        flex-direction: column;
+    }
+}
+
+.hidden { display: none !important; }
+
+/* --- Analitica radio chip groups (WO farmacia v0.2 T6) --- */
+.analitica-chip-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+/* --- Checklist chips (WO farmacia v0.1) --- */
+.checklist-visual {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+/* --- Session professional block (WO farmacia v0.1) --- */
+
+/* WO8.1c.12 — Farmacéutico responsable compacto */
+.validation-meta-line {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: var(--nx-color-fondo);
+    border: 1px solid var(--nx-color-borde);
+    margin-bottom: 12px;
+    font-size: 0.85rem;
+}
+.validation-meta-label {
+    color: var(--nx-color-texto-suave);
+    font-weight: 600;
+    font-size: 0.78rem;
+}
+.validation-meta-value {
+    color: var(--nx-color-texto);
+    font-weight: 700;
+}
+
+/* ============================================================
+   Adiciones WO-029 / WO-030 — pulido pre-demo
+   ============================================================ */
+
+/* --- Quick view close button (H-01: visible en mobile/tablet) --- */
+.quick-view-close-btn {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: var(--nx-color-superficie-suave);
+    color: var(--nx-color-texto-suave);
+    border: none;
+    cursor: pointer;
+    font-size: 1rem;
+    transition: background 0.15s;
+}
+.quick-view-close-btn:hover { background: var(--nx-color-tenue); color: var(--nx-color-texto); }
+.quick-view-close-btn:focus-visible { outline: 3px solid var(--nx-color-principal); outline-offset: 2px; }
+
+/* --- Focus visible en botones (WCAG-04) --- */
+.btn:focus-visible {
+    outline: 3px solid var(--nx-color-principal);
+    outline-offset: 2px;
+}
+
+/* ============================================================
+   Adiciones WO v0.2 — autocomplete farmacológico dual
+   ============================================================ */
+
+/* --- Catalog loader block --- */
+.catalog-status--loaded {
+    color: var(--nx-color-ok);
+    font-weight: 600;
+}
+.catalog-status--manual {
+    color: var(--nx-color-aviso);
+    font-weight: 600;
+}
+
+/* --- Autocomplete --- */
+.autocomplete-wrapper {
+    position: relative;
+    margin-top: 4px;
+}
+.autocomplete-dropdown {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    z-index: 100;
+    max-height: 360px;
+    overflow-y: auto;
+    background: var(--nx-color-superficie);
+    border: 1px solid var(--nx-color-borde);
+    border-radius: 10px;
+    box-shadow: 0 10px 25px color-mix(in srgb, var(--nx-color-texto) 12%, transparent);
+}
+.autocomplete-item {
+    padding: 10px 14px;
+    cursor: pointer;
+    border-bottom: 1px solid var(--nx-color-borde);
+    transition: background 0.12s;
+}
+.autocomplete-item:last-child {
+    border-bottom: none;
+}
+.autocomplete-item:hover,
+.autocomplete-item--active {
+    background: var(--nx-color-modulo-suave);
+}
+.autocomplete-item-main {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 3px;
+}
+.autocomplete-item-name {
+    font-weight: 700;
+    color: var(--nx-color-texto);
+    font-size: 0.88rem;
+}
+.autocomplete-item-detail {
+    font-size: 0.78rem;
+    color: var(--nx-color-texto-suave);
+    line-height: 1.4;
+}
+.drug-tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-size: 0.66rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+}
+.drug-tag--hosp {
+    background: var(--nx-color-error-fondo);
+    color: var(--nx-color-error);
+    border: 1px solid var(--nx-color-error-borde);
+}
+.drug-tag--bio {
+    background: var(--nx-color-info-fondo);
+    color: var(--nx-color-info);
+    border: 1px solid var(--nx-color-info-borde);
+}
+.drug-source-tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 1px 8px;
+    border-radius: 999px;
+    font-size: 0.66rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    margin-left: auto;
+}
+.drug-source-tag--cima {
+    background: var(--nx-color-info-fondo);
+    color: var(--nx-color-info);
+    border: 1px solid var(--nx-color-info-borde);
+}
+.drug-source-tag--local {
+    background: var(--nx-color-aviso-fondo);
+    color: var(--nx-color-aviso);
+    border: 1px solid var(--nx-color-aviso-borde);
+}
+
+/* --- No find drug row --- */
+.no-find-drug-row {
+    margin-top: 8px;
+    margin-bottom: 6px;
+}
+
+/* --- Local drug modal --- */
+.local-drug-modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: color-mix(in srgb, var(--nx-color-texto) 50%, transparent);
+    z-index: 200;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+}
+.local-drug-modal {
+    background: var(--nx-color-superficie);
+    border-radius: 16px;
+    box-shadow: 0 24px 48px color-mix(in srgb, var(--nx-color-texto) 18%, transparent);
+    max-width: 560px;
+    width: 100%;
+    max-height: 90vh;
+    overflow-y: auto;
+}
+.local-drug-modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 24px 0;
+}
+.local-drug-modal-title {
+    margin: 0;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--nx-color-texto);
+}
+.local-drug-modal-close {
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: var(--nx-color-superficie-suave);
+    color: var(--nx-color-texto-suave);
+    border: none;
+    cursor: pointer;
+    font-size: 1.15rem;
+    font-weight: 700;
+    transition: background 0.15s;
+}
+.local-drug-modal-close:hover { background: var(--nx-color-tenue); color: var(--nx-color-texto); }
+.local-drug-modal-body {
+    padding: 16px 24px;
+}
+.local-drug-modal-body .warning-box {
+    margin-bottom: 16px;
+}
+.local-drug-modal-body .local-drug-modal-explainer {
+    margin-top: 0.5em;
+    font-size: 0.9em;
+    line-height: 1.5;
+}
+.local-drug-modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    padding: 0 24px 20px;
+}
+
+@media (max-width: 768px) {
+    .local-drug-modal {
+        max-height: calc(100vh - 48px);
+        border-radius: 14px;
+    }
+    .autocomplete-dropdown {
+        max-height: 260px;
+    }
+}
+
+/* --- Guard: sin paciente seleccionado (Fix 2) --- */
+.no-cip-banner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 18px;
+    border-radius: 12px;
+    background: var(--nx-color-info-fondo);
+    border: 1px solid var(--nx-color-info-borde);
+    color: var(--nx-color-info);
+    font-size: 0.88rem;
+}
+.no-cip-banner i { color: var(--nx-color-info); }
+.no-cip-banner__link { margin-left: auto; }
+
+/* --- Nota patología no-HS (Fix 3) --- */
+.pathology-demo-note {
+    font-size: 0.82rem;
+    color: var(--nx-color-texto-suave);
+    margin: 8px 0 0;
+}
+
+@media (max-width: 768px) {
+    .farmacia-paciente { padding: 18px; }
+    .btn { width: 100%; }
+    /* Overlay scrollable en mobile con padding para botones de acción (ítem 11) */
+    #fhQuickViewPanel.quick-view-panel {
+        overflow-y: auto;
+        display: block;
+        padding-bottom: 24px;
+    }
+    #fhQuickViewPanel.quick-view-panel .results-content {
+        overflow-y: visible;
+        flex: none;
+        min-height: auto;
+    }
+}
+
+/* --- Guided intake: dim quick access section --- */
+.fh-intake-active > .section-title,
+.fh-intake-active > .action-grid {
+    opacity: 0.45;
+    pointer-events: none;
+}
+
+/* ============================================================
+   Micro-WO Farmacia v0.1 — pulido visual Kimi
+   ============================================================ */
+
+/* Separación clara entre selector de tipo y context-strip */
+
+/* Jerarquía visual entre sub-bloques internos */
+.dashboard-card .card-title {
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid var(--nx-color-borde);
+}
+.dashboard-card .card-title:first-of-type {
+    padding-top: 0;
+    border-top: none;
+}
+.dashboard-card .card-title--tight {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--nx-color-borde);
+}
+
+/* Farmacéutico responsable: separación clara del bloque anterior */
+
+/* Checklist chips: sin desbordamiento de texto */
+
+/* Responsive: chips y campos no desbordan en mobile */
+@media (max-width: 768px) {
+    .farmacia-paciente {
+        padding: 18px;
+        gap: 16px;
+    }
+    .dashboard-card {
+        padding: 18px;
+    }
+    .checklist-visual {
+        gap: 6px;
+    }
+    .info-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* --- Quick View visual field additions --- */
+
+.fh-qv-span-full {
+    grid-column: 1 / -1;
+}
+
+/* Score / PROM / Adherencia chip */
+.fh-qv-score-chip {
+    padding: 10px 14px;
+    border-radius: 12px;
+    background: var(--nx-color-fondo);
+    border: 1px solid var(--nx-color-borde);
+}
+.fh-qv-score-chip__name {
+    display: block;
+    margin-bottom: 2px;
+    color: var(--nx-color-texto-suave);
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+.fh-qv-score-chip__value {
+    display: block;
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--nx-color-texto);
+}
+.fh-qv-score-chip__interp {
+    display: block;
+    margin-top: 3px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--nx-color-modulo-texto);
+}
+
+/* Fármaco / Dosis / Pauta mini cards */
+.fh-qv-farmaco-field {
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: var(--nx-color-fondo);
+    border: 1px solid var(--nx-color-borde);
+}
+.fh-qv-farmaco-field .info-field__label {
+    display: block;
+    margin-bottom: 8px;
+    color: var(--nx-color-texto-suave);
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+.fh-qv-farmaco-group {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 8px;
+}
+.fh-qv-farmaco-chip {
+    padding: 8px 10px;
+    border-radius: 10px;
+    background: var(--nx-color-superficie);
+    border: 1px solid var(--nx-color-borde);
+}
+.fh-qv-farmaco-chip__label {
+    display: block;
+    margin-bottom: 2px;
+    color: var(--nx-color-texto-suave);
+    font-size: 0.66rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+.fh-qv-farmaco-chip__value {
+    display: block;
+    color: var(--nx-color-texto);
+    font-weight: 600;
+    font-size: 0.84rem;
+    line-height: 1.35;
+}
+
+/* Analítica / Vacunación mini-checklist */
+.fh-qv-checklist {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+.fh-qv-checklist__item {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 0.87rem;
+    color: var(--nx-color-texto-suave);
+}
+.fh-qv-checklist__item i {
+    font-size: 0.9rem;
+    width: 16px;
+    text-align: center;
+}
+.fh-qv-checklist__item--ok i { color: var(--nx-color-ok); }
+.fh-qv-checklist__item--pending i { color: var(--nx-color-aviso); }
+.fh-qv-checklist__item--review i { color: var(--nx-color-texto-suave); }
+
+/* ============================================================
+   T8 — CSS UI additions for T1–T7 components
+   ============================================================ */
+
+/* --- Button small variant --- */
+.btn-sm {
+    padding: 7px 12px;
+    font-size: 0.82rem;
+    border-radius: 10px;
+}
+
+.cip-search-wrap {
+    position: relative;
+}
+.cip-search-wrap .nx-campo__control {
+    padding-left: 36px;
+    padding-right: 40px;
+}
+.cip-search-icon {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--nx-color-texto-suave);
+    font-size: 0.9rem;
+    pointer-events: none;
+}
+.cip-search-action {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: transparent;
+    border: none;
+    color: var(--nx-color-texto-suave);
+    font-size: 0.9rem;
+    cursor: pointer;
+    padding: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+}
+.cip-search-action:hover {
+    color: var(--nx-color-texto);
+}
+
+/* --- Catalog sidebar block --- */
+.catalog-sidebar-block {
+    margin-top: 12px;
+    padding: 14px;
+    border-radius: 14px;
+    background: var(--nx-color-superficie);
+    border: 1px solid var(--nx-color-borde);
+}
+.catalog-sidebar-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--nx-color-texto);
+}
+.catalog-sidebar-header i {
+    color: var(--nx-color-modulo-texto);
+    font-size: 0.9rem;
+}
+.catalog-sidebar-btn {
+    width: 100%;
+    margin-top: 8px;
+}
+.catalog-sidebar-status {
+    font-size: 0.82rem;
+    color: var(--nx-color-texto-suave);
+    line-height: 1.4;
+}
+
+/* --- Catalog status error state --- */
+.catalog-status--error {
+    color: var(--nx-color-error);
+    font-weight: 600;
+}
+
+/* --- Drug tag variants --- */
+
+/* --- Notice boxes (optimización / cambio de fármaco) --- */
+.notice-box {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    font-size: 0.88rem;
+    line-height: 1.5;
+}
+.notice-box--info {
+    background: var(--nx-color-info-fondo);
+    color: var(--nx-color-info);
+    border: 1px solid var(--nx-color-info-borde);
+}
+.notice-box--warning {
+    background: var(--nx-color-aviso-fondo);
+    color: var(--nx-color-aviso);
+    border: 1px solid var(--nx-color-aviso-borde);
+}
+.notice-box i {
+    margin-top: 2px;
+    flex-shrink: 0;
+}
+
+/* --- Stats note banner --- */
+.stats-note {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 16px;
+    margin-bottom: 16px;
+    border-radius: 12px;
+    background: var(--nx-color-modulo-suave);
+    color: var(--nx-color-modulo-texto);
+    border: 1px solid var(--nx-color-ok-borde);
+    font-size: 0.88rem;
+    font-weight: 600;
+}
+.stats-note i {
+    color: var(--nx-color-modulo-texto);
+}
+
+/* --- Stats list inside dynamic stat cards --- */
+
+/* --- Morisky-Green cards (T8) --- */
+.mg-card-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 4px;
+}
+.mg-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 14px 16px;
+    border-radius: 12px;
+    background: var(--nx-color-fondo);
+    border: 1px solid var(--nx-color-borde);
+    flex-wrap: wrap;
+    transition: border-color 0.15s, background 0.15s;
+}
+.mg-card:hover {
+    border-color: var(--nx-color-borde);
+    background: var(--nx-color-superficie-suave);
+}
+.mg-card__question {
+    flex: 1 1 auto;
+    font-weight: 600;
+    color: var(--nx-color-texto);
+    font-size: 0.95rem;
+    min-width: 200px;
+    line-height: 1.4;
+}
+.mg-card__options {
+    display: flex;
+    gap: 10px;
+    flex-shrink: 0;
+}
+.mg-option {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 8px 16px;
+    border-radius: 10px;
+    background: var(--nx-color-superficie);
+    border: 1.5px solid var(--nx-color-borde);
+    cursor: pointer;
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: var(--nx-color-texto-suave);
+    transition: border-color 0.15s, background 0.15s, color 0.15s;
+    user-select: none;
+}
+.mg-option:hover {
+    border-color: var(--nx-color-borde);
+}
+.mg-option input[type="radio"] {
+    accent-color: var(--nx-color-principal);
+    width: 16px;
+    height: 16px;
+    margin: 0;
+}
+.mg-option:has(input:checked) {
+    border-color: var(--nx-color-principal);
+    background: var(--nx-color-principal-suave);
+    color: var(--nx-color-principal);
+    font-weight: 600;
+}
+
+.mg-result {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 16px;
+    border-radius: 12px;
+    font-weight: 700;
+    font-size: 1rem;
+    background: var(--nx-color-fondo);
+    border: 1px solid var(--nx-color-borde);
+    color: var(--nx-color-texto-suave);
+    margin-bottom: 16px;
+    transition: background 0.2s, border-color 0.2s, color 0.2s;
+}
+.mg-result--high {
+    background: var(--nx-color-modulo-suave);
+    border-color: var(--nx-color-modulo-borde);
+    color: var(--nx-color-modulo-texto);
+}
+.mg-result--medium {
+    background: var(--nx-color-aviso-fondo);
+    border-color: var(--nx-color-aviso-borde);
+    color: var(--nx-color-aviso);
+}
+.mg-result--low {
+    background: var(--nx-color-error-fondo);
+    border-color: var(--nx-color-error-borde);
+    color: var(--nx-color-error);
+}
+
+.mg-chip-group {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+.mg-chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.4rem 0.9rem;
+    border: 1.5px solid var(--ses-green, var(--nx-color-modulo-texto));
+    border-radius: 999px;
+    background: var(--nx-color-superficie);
+    color: var(--ses-green, var(--nx-color-modulo-texto));
+    font-size: 0.88rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+    line-height: 1.4;
+    user-select: none;
+}
+
+.mg-chip:hover {
+    border-color: var(--ses-green, var(--nx-color-modulo-texto));
+    background: var(--ses-green-light, var(--nx-color-modulo-suave));
+    color: var(--ses-green-dark, var(--nx-color-modulo-texto));
+}
+
+.mg-chip--active {
+    background: var(--ses-green, var(--nx-color-modulo-texto));
+    color: var(--nx-color-sobre-principal);
+    border-color: var(--ses-green, var(--nx-color-modulo-texto));
+    font-weight: 600;
+}
+
+.mg-chip--active:hover {
+    background: var(--ses-green-dark, var(--nx-color-modulo-texto));
+    border-color: var(--ses-green-dark, var(--nx-color-modulo-texto));
+    color: var(--nx-color-sobre-principal);
+}
+
+.mg-chip:focus-visible {
+    outline: 3px solid var(--nx-color-principal);
+    outline-offset: 2px;
+}
+
+@media (max-width: 768px) {
+    .mg-card {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+    }
+    .mg-card__options {
+        justify-content: flex-start;
+    }
+    .mg-option {
+        flex: 1 1 auto;
+        justify-content: center;
+    }
+    .mg-chip {
+        flex: 1 1 auto;
+        justify-content: center;
+    }
+    .mg-result {
+        width: 100%;
+        box-sizing: border-box;
+    }
+}
+
+/* --- Patient header actions (dashboard) --- */
+.patient-header-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid var(--nx-color-borde);
+}
+
+/* --- PROMs container spacing --- */
+#promsContainer {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+/* --- PROMs expanded block title separation (T13 visual fix) --- */
+#fhPvPromsExpanded .card-title--tight,
+#fhSegPromsExpanded .card-title--tight {
+    padding-top: 12px;
+    border-top: 1px solid var(--nx-color-borde);
+}
+
+/* --- Timeline blocks specific spacing --- */
+#timelineTratamiento,
+#farmaciaTimeline {
+    margin-top: 4px;
+}
+
+/* --- Actividad clínica indices --- */
+#actividadClinicaIndices {
+    margin-top: 4px;
+}
+
+/* --- Responsive mobile additions --- */
+@media (max-width: 768px) {
+    .catalog-sidebar-block {
+        padding: 12px;
+    }
+    .catalog-sidebar-header {
+        font-size: 0.82rem;
+    }
+    .patient-header-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    .patient-header-actions .btn {
+        width: 100%;
+    }
+    .notice-box {
+        flex-direction: column;
+        gap: 8px;
+    }
+    .stats-note {
+        flex-wrap: wrap;
+    }
+    .btn-sm {
+        width: 100%;
+    }
+}
+
+/* ============================================================
+   T4 — Dashboard paciente: cabecera reorganizada
+   ============================================================ */
+
+/* Topline: nombre + CIP + estado en una sola línea principal */
+.patient-header-topline {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+}
+
+.patient-header-topline .patient-name {
+    margin: 0;
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: var(--nx-color-texto);
+    line-height: 1.2;
+}
+
+.patient-header-topline .patient-id-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: var(--nx-color-modulo-suave);
+    color: var(--nx-color-modulo-texto);
+    font-size: 0.82rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    flex-shrink: 0;
+}
+
+.patient-header-topline .status-badge {
+    flex-shrink: 0;
+    margin-left: auto;
+}
+
+/* Meta chips: patología, servicio, edad, etc. como chips claros */
+.patient-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+}
+
+.patient-meta-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: var(--nx-color-superficie-suave);
+    color: var(--nx-color-texto-suave);
+    font-size: 0.85rem;
+    font-weight: 500;
+    border: 1px solid var(--nx-color-borde);
+}
+
+.patient-meta-chip i {
+    color: var(--nx-color-texto-suave);
+    font-size: 0.82rem;
+}
+
+/* Ajustes responsive */
+@media (max-width: 768px) {
+    .patient-header-topline {
+        gap: 8px;
+    }
+    .patient-header-topline .patient-name {
+        font-size: 1.25rem;
+        width: 100%;
+    }
+    .patient-header-topline .status-badge {
+        margin-left: 0;
+    }
+    .patient-meta-chip {
+        font-size: 0.82rem;
+        padding: 5px 10px;
+    }
+}
+
+/* ============================================================
+   T12 — PROMs DLQI / EVA — Primera Visita Farmacia
+   ============================================================ */
+
+/* --- PROMs expanded container --- */
+#fhPvPromsExpanded,
+#fhSegPromsExpanded {
+    margin-top: 8px;
+    margin-bottom: 16px;
+}
+
+.proms-block {
+    margin-bottom: 20px;
+}
+
+.proms-block__subtitle {
+    margin: 0 0 12px;
+    color: var(--nx-color-texto-suave);
+    font-size: 0.88rem;
+    line-height: 1.5;
+}
+
+/* --- DLQI question cards (follow mg-card pattern) --- */
+
+/* --- DLQI period header --- */
+.dlqi-period {
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--nx-color-texto-suave);
+    margin-bottom: 8px;
+    padding: 0 4px;
+}
+
+.dlqi-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 14px 16px;
+    border-radius: 12px;
+    background: var(--nx-color-fondo);
+    border: 1px solid var(--nx-color-borde);
+    flex-wrap: wrap;
+    transition: border-color 0.15s, background 0.15s;
+    margin-bottom: 8px;
+}
+
+.dlqi-card:hover {
+    border-color: var(--nx-color-borde);
+    background: var(--nx-color-superficie-suave);
+}
+
+.dlqi-card__question {
+    flex: 1 1 auto;
+    font-weight: 600;
+    color: var(--nx-color-texto);
+    font-size: 0.95rem;
+    min-width: 200px;
+    line-height: 1.4;
+}
+
+.dlqi-card__options {
+    display: flex;
+    gap: 10px;
+    flex-shrink: 0;
+}
+
+.dlqi-card__options--followup {
+    margin-top: 8px;
+}
+
+/* --- DLQI option chips (follow mg-option pattern) --- */
+.dlqi-option {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 8px 16px;
+    border-radius: 10px;
+    background: var(--nx-color-superficie);
+    border: 1.5px solid var(--nx-color-borde);
+    cursor: pointer;
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: var(--nx-color-texto-suave);
+    transition: border-color 0.15s, background 0.15s, color 0.15s;
+    user-select: none;
+}
+
+.dlqi-option:hover {
+    border-color: var(--nx-color-borde);
+}
+
+.dlqi-option input[type="radio"] {
+    accent-color: var(--nx-color-principal);
+    width: 16px;
+    height: 16px;
+    margin: 0;
+}
+
+.dlqi-option:has(input:checked) {
+    border-color: var(--nx-color-principal);
+    background: var(--nx-color-principal-suave);
+    color: var(--nx-color-principal);
+    font-weight: 600;
+}
+
+/* --- Q7 follow-up --- */
+.dlqi-card__followup {
+    width: 100%;
+    padding-top: 10px;
+    margin-top: 6px;
+    border-top: 1px solid var(--nx-color-borde);
+}
+
+.dlqi-card__followup.hidden {
+    display: none;
+}
+
+.dlqi-card__followup-label {
+    display: block;
+    margin-bottom: 8px;
+    color: var(--nx-color-texto-suave);
+    font-size: 0.85rem;
+    font-style: italic;
+}
+
+/* --- DLQI result display --- */
+.dlqi-result {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 16px;
+    border-radius: 12px;
+    background: var(--nx-color-modulo-suave);
+    border: 1px solid var(--nx-color-modulo-borde);
+    margin-top: 12px;
+}
+
+.dlqi-result__label {
+    font-weight: 700;
+    color: var(--nx-color-texto);
+    font-size: 0.95rem;
+}
+
+.dlqi-result__value {
+    font-weight: 800;
+    font-size: 1.5rem;
+    color: var(--nx-color-modulo-texto);
+}
+
+.dlqi-result__max {
+    color: var(--nx-color-texto-suave);
+    font-size: 0.95rem;
+}
+
+.dlqi-result__interp {
+    width: 100%;
+    margin-top: 4px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--nx-color-modulo-texto);
+}
+
+/* --- EVA sliders --- */
+.eva-grid {
+    gap: 14px;
+}
+
+.eva-group {
+    padding: 14px 16px;
+    border-radius: 12px;
+    background: var(--nx-color-fondo);
+    border: 1px solid var(--nx-color-borde);
+}
+
+.eva-group label {
+    margin-bottom: 10px;
+}
+
+.eva-input-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.eva-range {
+    flex: 1 1 auto;
+    -webkit-appearance: none;
+    appearance: none;
+    height: 8px;
+    border-radius: 4px;
+    background: var(--nx-color-superficie-suave);
+    outline: none;
+    max-width: 280px;
+}
+
+.eva-range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--nx-color-modulo-texto);
+    border: 3px solid var(--nx-color-superficie);
+    box-shadow: 0 2px 6px color-mix(in srgb, var(--nx-color-texto) 18%, transparent);
+    cursor: pointer;
+}
+
+.eva-range::-moz-range-thumb {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--nx-color-modulo-texto);
+    border: 3px solid var(--nx-color-superficie);
+    box-shadow: 0 2px 6px color-mix(in srgb, var(--nx-color-texto) 18%, transparent);
+    cursor: pointer;
+}
+
+.eva-value {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: var(--nx-color-modulo-texto);
+    color: var(--nx-color-sobre-principal);
+    font-weight: 800;
+    font-size: 1.15rem;
+    flex-shrink: 0;
+}
+
+/* --- Responsive DLQI / EVA --- */
+@media (max-width: 768px) {
+    .dlqi-card {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+    }
+
+    .dlqi-card__options {
+        flex-wrap: wrap;
+        justify-content: flex-start;
+    }
+
+    .dlqi-option {
+        flex: 1 1 auto;
+        justify-content: center;
+    }
+
+    .dlqi-result {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .eva-input-row {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+    }
+
+    .eva-range {
+        max-width: 100%;
+        width: 100%;
+    }
+}
+
+/* ============================================================
+   T4 — PROMs tarjetas horizontales (dashboard paciente)
+   ============================================================ */
+
+.proms-card-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+}
+
+.prom-card {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 18px 20px;
+    border-radius: 12px;
+    background: var(--nx-color-fondo);
+    border: 1px solid var(--nx-color-borde);
+    min-height: 0;
+    justify-content: flex-start;
+}
+
+.prom-card__name {
+    display: block;
+    color: var(--nx-color-texto-suave);
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.prom-card__value {
+    display: block;
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--nx-color-modulo-texto);
+    line-height: 1.2;
+}
+
+.prom-card__source {
+    display: block;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--nx-color-texto-suave);
+}
+
+.prom-card__status {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    align-self: flex-start;
+    margin-top: 4px;
+}
+
+.prom-card__status--registered {
+    background: var(--nx-color-modulo-suave);
+    color: var(--nx-color-modulo-texto);
+    border: 1px solid color-mix(in srgb, var(--nx-color-modulo-texto) 25%, transparent);
+}
+
+.prom-card__status--missing {
+    background: var(--nx-color-superficie-suave);
+    color: var(--nx-color-texto-suave);
+    border: 1px solid var(--nx-color-borde);
+}
+
+@media (max-width: 768px) {
+    .proms-card-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* ============================================================
+   T2 — Dashboard checks mini-cards (analítica/vacunación)
+   ============================================================ */
+
+.fh-dashboard-checks-wrapper {
+    grid-column: 1 / -1;
+}
+
+.fh-dashboard-checks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.fh-dashboard-check {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    background: var(--nx-color-superficie);
+    border: 1px solid var(--nx-color-borde);
+    font-size: 0.85rem;
+    flex: 1 1 auto;
+    min-width: 140px;
+}
+
+.fh-dashboard-check i {
+    font-size: 0.95rem;
+    width: 18px;
+    text-align: center;
+    flex-shrink: 0;
+}
+
+.fh-dashboard-check__name {
+    font-weight: 600;
+    color: var(--nx-color-texto);
+    flex: 1 1 auto;
+}
+
+.fh-dashboard-check__status {
+    font-weight: 700;
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    flex-shrink: 0;
+}
+
+.fh-dashboard-check--ok i {
+    color: var(--nx-color-ok);
+}
+.fh-dashboard-check--ok .fh-dashboard-check__status {
+    color: var(--nx-color-ok);
+}
+
+.fh-dashboard-check--pending i {
+    color: var(--nx-color-aviso);
+}
+.fh-dashboard-check--pending .fh-dashboard-check__status {
+    color: var(--nx-color-aviso);
+}
+
+.fh-dashboard-check--review i {
+    color: var(--nx-color-texto-suave);
+}
+.fh-dashboard-check--review .fh-dashboard-check__status {
+    color: var(--nx-color-texto-suave);
+}
+
+.fh-dashboard-check--demo i {
+    color: var(--nx-color-texto-suave);
+}
+.fh-dashboard-check--demo .fh-dashboard-check__status {
+    color: var(--nx-color-texto-suave);
+}
+
+@media (max-width: 768px) {
+    .fh-dashboard-check {
+        min-width: 100%;
+    }
+}
+
+/* ============================================================
+   T3 — Dashboard timeline grid: dos columnas en desktop, una en móvil
+   ============================================================ */
+
+.dashboard-timeline-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--spacing-lg, 24px);
+}
+
+.dashboard-timeline-grid .dashboard-card {
+    margin: 0;
+}
+
+@media (max-width: 768px) {
+    .dashboard-timeline-grid {
+        grid-template-columns: 1fr;
+        gap: var(--spacing-lg, 24px);
+    }
+}
+
+/* --- Farmacia v0.3 longitudinal exploratory dashboard --- */
+
+/* --- Seguimiento: selección canónica de línea --- */
+.seg-line-selection {
+    margin: 12px 0 18px;
+    padding: 14px;
+    border: 1px solid var(--nx-color-borde);
+    border-radius: 10px;
+    background: var(--nx-color-fondo);
+}
+
+.seg-line-selection h3 { margin: 0 0 10px; font-size: 0.95rem; color: var(--nx-color-texto); }
+.seg-line-cards { display: grid; gap: 8px; }
+
+.seg-line-card {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border: 1px solid var(--nx-color-tenue);
+    border-radius: 8px;
+    background: var(--nx-color-superficie);
+    cursor: pointer;
+}
+
+.seg-line-card--disabled { opacity: 0.7; cursor: not-allowed; background: var(--nx-color-superficie-suave); }
+.seg-line-card:has(.seg-line-card__control:checked) {
+    border-color: var(--nx-color-principal);
+    background: var(--nx-color-principal-suave);
+}
+.seg-line-selection__selector { margin-top: 14px; }
+.seg-line-selection__help {
+    margin: 8px 0 0;
+    color: var(--nx-color-texto-suave);
+    font-size: 0.84rem;
+}
+.seg-line-selection__help.hidden { display: none; }
+.mg-chip:disabled { opacity: 0.5; cursor: not-allowed; }
+#fhSegMultilineExportWarning { margin-top: 12px; }
+.seg-line-card__body { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; min-width: 0; }
+.seg-line-card__name { color: var(--nx-color-texto); }
+.seg-line-card__id { font-size: 0.78rem; overflow-wrap: anywhere; }
+.seg-line-card__meta { color: var(--nx-color-texto-suave); font-size: 0.82rem; }
+.seg-line-selection__selector { max-width: 420px; margin: 12px 0 0; }
+.seg-line-selection__editors { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; }
+.seg-line-selection__dispensed { max-width: 260px; margin: 12px 0 0; }
+.seg-line-cards__empty { margin: 0; color: var(--nx-color-texto-suave); font-size: 0.85rem; }
+
+.longitudinal-demo-banner {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 13px 18px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, var(--nx-color-aviso-fondo), var(--nx-color-aviso-fondo));
+    border: 1px solid var(--nx-color-aviso-borde);
+    color: var(--nx-color-aviso);
+    font-size: 0.85rem;
+    line-height: 1.55;
+}
+
+.longitudinal-demo-banner i { color: var(--nx-color-aviso); margin-top: 2px; }
+
+.longitudinal-controls-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 14px;
+}
+
+.longitudinal-chart-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--spacing-lg, 24px);
+}
+
+.longitudinal-timeline {
+    position: relative;
+    padding-left: 24px;
+}
+
+.longitudinal-timeline::before {
+    content: '';
+    position: absolute;
+    left: 6px;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: var(--nx-color-superficie-suave);
+}
+
+.longitudinal-empty {
+    color: var(--nx-color-texto-suave);
+    font-size: 0.9rem;
+    font-style: italic;
+    padding: 12px 0;
+}
+
+.longitudinal-error {
+    color: var(--nx-color-error);
+    background: var(--nx-color-error-fondo);
+    border: 1px solid var(--nx-color-error-borde);
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-size: 0.9rem;
+    font-weight: 500;
+}
+
+/* Bar charts (PROMs / Clinical) */
+.longitudinal-bar-row {
+    margin-bottom: 14px;
+    padding: 14px 16px;
+    border-radius: 12px;
+    background: var(--nx-color-superficie);
+    border: 1px solid var(--nx-color-borde);
+}
+
+.longitudinal-bar-info {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.longitudinal-bar-date {
+    color: var(--nx-color-texto-suave);
+    font-size: 0.82rem;
+    font-weight: 600;
+}
+
+.longitudinal-bar-value {
+    color: var(--nx-color-texto);
+    font-size: 0.9rem;
+    font-weight: 700;
+}
+
+.longitudinal-bar-source {
+    color: var(--nx-color-texto-suave);
+    font-size: 0.78rem;
+    font-weight: 500;
+    margin-left: auto;
+}
+
+.longitudinal-bar-wrapper {
+    height: 12px;
+    border-radius: 6px;
+    background: var(--nx-color-superficie-suave);
+    overflow: hidden;
+}
+
+.longitudinal-bar {
+    height: 100%;
+    border-radius: 6px;
+    min-width: 2px;
+    transition: width 0.3s ease;
+}
+
+/* T5 — Threshold bar colours via CSS classes */
+.longitudinal-bar.threshold-low       { background-color: var(--nx-color-ok); }
+.longitudinal-bar.threshold-moderate  { background-color: var(--nx-color-aviso); }
+.longitudinal-bar.threshold-high      { background-color: var(--nx-color-error); }
+.longitudinal-bar.threshold-severe    { background-color: var(--nx-color-error); }
+.longitudinal-bar.threshold-no-data   { background-color: var(--nx-color-tenue); }
+
+.longitudinal-bar.hurley-i,
+.longitudinal-bar.hurley-ii,
+.longitudinal-bar.hurley-iii          { background-color: var(--nx-color-tenue); }
+
+/* T5 — Adverse event icon colours */
+.longitudinal-ae-icon.event-low       { color: var(--nx-color-aviso); }
+.longitudinal-ae-icon.event-moderate  { color: var(--nx-color-aviso); }
+.longitudinal-ae-icon.event-high      { color: var(--nx-color-error); }
+.longitudinal-ae-icon.event-serious   { color: var(--nx-color-error); }
+
+.longitudinal-bar-interpretation {
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid var(--nx-color-borde);
+}
+
+.longitudinal-bar-interp-text {
+    font-size: 0.85rem;
+    color: var(--nx-color-texto-suave);
+    font-style: italic;
+}
+
+/* Adverse events */
+.longitudinal-ae-card {
+    position: relative;
+    margin-bottom: 14px;
+    padding: 14px 16px;
+    border-radius: 12px;
+    background: var(--nx-color-superficie);
+    border: 1px solid var(--nx-color-borde);
+    box-shadow: 0 1px 2px color-mix(in srgb, var(--nx-color-texto) 4%, transparent);
+}
+
+.longitudinal-ae-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+}
+
+.longitudinal-ae-icon {
+    font-size: 1.1rem;
+    width: 24px;
+    text-align: center;
+}
+
+.longitudinal-ae-title {
+    font-weight: 700;
+    color: var(--nx-color-texto);
+    font-size: 0.95rem;
+    flex: 1 1 auto;
+}
+
+.longitudinal-ae-details {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.longitudinal-ae-detail {
+    font-size: 0.85rem;
+    color: var(--nx-color-texto-suave);
+    line-height: 1.4;
+}
+
+.longitudinal-ae-description {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--nx-color-borde);
+    font-size: 0.85rem;
+    color: var(--nx-color-texto-suave);
+    font-style: italic;
+    line-height: 1.4;
+}
+
+/* T7 — Severity badge for adverse events (la gravedad la lleva la etiqueta, sin franja) */
+.longitudinal-ae-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.76rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    flex-shrink: 0;
+}
+
+.longitudinal-ae-badge--low {
+    background: var(--nx-color-aviso-fondo);
+    color: var(--nx-color-aviso);
+    border: 1px solid var(--nx-color-aviso-borde);
+}
+
+.longitudinal-ae-badge--moderate {
+    background: var(--nx-color-aviso-fondo);
+    color: var(--nx-color-aviso);
+    border: 1px solid var(--nx-color-aviso-borde);
+}
+
+.longitudinal-ae-badge--high {
+    background: var(--nx-color-error-fondo);
+    color: var(--nx-color-error);
+    border: 1px solid var(--nx-color-error-borde);
+}
+
+.longitudinal-ae-badge--serious {
+    background: var(--nx-color-error-fondo);
+    color: var(--nx-color-error);
+    border: 1px solid var(--nx-color-error-borde);
+}
+
+/* Legend */
+.longitudinal-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: var(--nx-color-fondo);
+    border: 1px solid var(--nx-color-borde);
+}
+
+.longitudinal-legend-note {
+    width: 100%;
+    margin-top: 8px;
+    font-size: 0.8rem;
+    color: var(--nx-color-texto-suave);
+    font-style: italic;
+}
+
+.longitudinal-bar-severity {
+    margin-top: 10px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: var(--nx-color-superficie-suave);
+}
+.longitudinal-bar-severity-text {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--nx-color-texto);
+}
+.longitudinal-legend-threshold {
+    font-size: 0.85rem;
+    color: var(--nx-color-texto-suave);
+    line-height: 1.5;
+    padding: 3px 0;
+}
+
+.longitudinal-data-status {
+    display: block;
+    font-size: 0.85rem;
+    color: var(--nx-color-texto-suave);
+    font-weight: 500;
+}
+
+@media (max-width: 768px) {
+    .longitudinal-chart-grid {
+        grid-template-columns: 1fr;
+    }
+    .longitudinal-controls-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* ============================================================
+   T4b — Refined threshold legend
+   ============================================================ */
+
+.longitudinal-legend-panel {
+    padding: 16px 18px;
+    border-radius: 14px;
+    background: var(--nx-color-superficie);
+    border: 1px solid var(--nx-color-borde);
+    box-shadow: 0 1px 2px color-mix(in srgb, var(--nx-color-texto) 4%, transparent);
+}
+
+.longitudinal-legend-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 14px;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--nx-color-texto);
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--nx-color-borde);
+}
+
+.longitudinal-legend-title__icon {
+    width: 28px;
+    height: 28px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    color: var(--nx-color-modulo-texto);
+    background: var(--nx-color-modulo-suave);
+    font-size: 0.85rem;
+}
+
+.longitudinal-legend-body {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.longitudinal-legend-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: var(--nx-color-fondo);
+    border: 1px solid var(--nx-color-borde);
+    font-size: 0.85rem;
+    line-height: 1.45;
+    transition: background 0.15s, border-color 0.15s;
+}
+
+.longitudinal-legend-row:hover {
+    background: var(--nx-color-superficie-suave);
+    border-color: var(--nx-color-borde);
+}
+
+.longitudinal-legend-scale {
+    font-weight: 700;
+    color: var(--nx-color-texto);
+    flex-shrink: 0;
+}
+
+.longitudinal-legend-ranges {
+    color: var(--nx-color-texto-suave);
+}
+
+.longitudinal-legend-note {
+    margin: 12px 0 0;
+    padding-top: 10px;
+    border-top: 1px solid var(--nx-color-borde);
+    font-size: 0.8rem;
+    color: var(--nx-color-texto-suave);
+    font-style: italic;
+    line-height: 1.45;
+}
+
+@media (max-width: 768px) {
+    .longitudinal-legend-panel {
+        padding: 14px;
+    }
+    .longitudinal-legend-row {
+        flex-direction: column;
+        gap: 4px;
+    }
+}
+
+/* ============================================================
+   T6a — Timeline de tratamientos como bandas temporales
+   ============================================================ */
+
+.longitudinal-treatment-track {
+    position: relative;
+    padding: 28px 0 12px;
+    min-height: 80px;
+    overflow-x: auto;
+}
+
+.longitudinal-treatment-track__axis {
+    position: relative;
+    height: 22px;
+    margin-bottom: 10px;
+    border-bottom: 1px solid var(--nx-color-borde);
+}
+
+.longitudinal-treatment-track__axis-label {
+    position: absolute;
+    bottom: -18px;
+    font-size: 0.7rem;
+    color: var(--nx-color-texto-suave);
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.longitudinal-treatment-track__axis-label--start {
+    left: 0;
+}
+
+.longitudinal-treatment-track__axis-label--end {
+    right: 0;
+}
+
+.longitudinal-treatment-band-row {
+    position: relative;
+    height: 46px;
+    margin-bottom: 6px;
+}
+
+.longitudinal-treatment-band {
+    position: absolute;
+    top: 6px;
+    height: 34px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 10px;
+    overflow: hidden;
+    min-width: 4px;
+    box-sizing: border-box;
+    font-size: 0.75rem;
+    line-height: 1.25;
+    cursor: default;
+}
+
+.longitudinal-treatment-band--active {
+    background: var(--nx-color-ok-fondo);
+    border: 1.5px solid var(--nx-color-ok-borde);
+}
+
+.longitudinal-treatment-band--suspended {
+    background: var(--nx-color-error-fondo);
+    border: 1.5px solid var(--nx-color-error-borde);
+}
+
+.longitudinal-treatment-band--previous {
+    background: var(--nx-color-superficie-suave);
+    border: 1.5px solid var(--nx-color-borde);
+}
+
+.longitudinal-treatment-band--optimized {
+    border-right-style: dashed;
+}
+
+.longitudinal-treatment-band__label {
+    font-weight: 700;
+    color: var(--nx-color-texto);
+    white-space: nowrap;
+    flex-shrink: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+}
+
+.longitudinal-treatment-band__meta {
+    display: flex;
+    gap: 5px;
+    align-items: center;
+    flex-shrink: 1;
+    overflow: hidden;
+    min-width: 0;
+}
+
+.longitudinal-treatment-band__dose,
+.longitudinal-treatment-band__pauta,
+.longitudinal-treatment-band__via,
+.longitudinal-treatment-band__principle {
+    color: var(--nx-color-texto-suave);
+    white-space: nowrap;
+    font-size: 0.72rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.longitudinal-treatment-band__dates {
+    display: flex;
+    gap: 6px;
+    flex-shrink: 0;
+    margin-left: auto;
+    min-width: 0;
+    overflow: hidden;
+}
+
+.longitudinal-treatment-band__date {
+    color: var(--nx-color-texto-suave);
+    font-size: 0.66rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.longitudinal-treatment-band__status {
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-size: 0.62rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    flex-shrink: 0;
+}
+
+.longitudinal-treatment-band__status--active {
+    background: var(--nx-color-ok-fondo);
+    color: var(--nx-color-ok);
+}
+
+.longitudinal-treatment-band__status--suspended {
+    background: var(--nx-color-error-fondo);
+    color: var(--nx-color-error);
+}
+
+.longitudinal-treatment-band__status--previous {
+    background: var(--nx-color-tenue);
+    color: var(--nx-color-texto);
+}
+
+.longitudinal-treatment-track__markers {
+    position: relative;
+    height: 22px;
+    margin-top: 6px;
+    border-top: 1px dashed var(--nx-color-borde);
+}
+
+.longitudinal-timeline-change-marker {
+    position: absolute;
+    top: 5px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--nx-color-aviso);
+    border: 2px solid var(--nx-color-superficie);
+    box-shadow: 0 1px 2px color-mix(in srgb, var(--nx-color-texto) 15%, transparent);
+    transform: translateX(-50%);
+    cursor: pointer;
+    z-index: 2;
+}
+
+.longitudinal-timeline-ae-marker {
+    position: absolute;
+    top: 5px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    border: 2px solid var(--nx-color-superficie);
+    box-shadow: 0 1px 2px color-mix(in srgb, var(--nx-color-texto) 15%, transparent);
+    transform: translateX(-50%);
+    cursor: pointer;
+    z-index: 2;
+}
+
+.longitudinal-timeline-ae-marker.event-low {
+    background: var(--nx-color-aviso);
+}
+
+.longitudinal-timeline-ae-marker.event-moderate {
+    background: var(--nx-color-aviso);
+}
+
+.longitudinal-timeline-ae-marker.event-high {
+    background: var(--nx-color-error);
+}
+
+.longitudinal-timeline-ae-marker.event-serious {
+    background: var(--nx-color-error);
+}
+
+/* Markers embedded inside treatment bands (T4/T5) */
+.longitudinal-treatment-band .event-marker--adverse {
+    position: absolute;
+    bottom: 2px;
+    z-index: 3;
+}
+
+.longitudinal-treatment-band .event-marker--dose-change {
+    position: absolute;
+    bottom: 2px;
+    transform: translateX(-50%);
+    z-index: 3;
+}
+
+@media (max-width: 768px) {
+    .longitudinal-treatment-track {
+        min-height: 60px;
+        padding: 20px 0 8px;
+    }
+
+    .longitudinal-treatment-band {
+        font-size: 0.68rem;
+        height: 28px;
+        top: 4px;
+    }
+
+    .longitudinal-treatment-band-row {
+        height: 38px;
+        margin-bottom: 4px;
+    }
+
+    .longitudinal-treatment-band__label {
+        font-size: 0.7rem;
+    }
+
+    .longitudinal-treatment-band__meta {
+        gap: 3px;
+    }
+
+    .longitudinal-treatment-band__dose,
+    .longitudinal-treatment-band__pauta,
+    .longitudinal-treatment-band__via,
+    .longitudinal-treatment-band__principle {
+        font-size: 0.66rem;
+    }
+
+    .longitudinal-treatment-band__dates {
+        gap: 3px;
+    }
+
+    .longitudinal-treatment-band__date {
+        font-size: 0.6rem;
+    }
+}
+
+/* ============================================================
+   Task C — Longitudinal section in patient dashboard
+   ============================================================ */
+
+.longitudinal-section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 12px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--nx-color-borde);
+}
+
+.longitudinal-controls .nx-campo__control {
+    width: auto;
+}
+
+.longitudinal-section-header .card-title,
+.longitudinal-section-header .nx-tarjeta__titulo {
+    margin: 0;
+    padding: 0;
+    border: none;
+}
+
+.longitudinal-section-header .card-title::before {
+    content: none;
+}
+
+.longitudinal-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+}
+
+/* --- Data series (clinical / PROM chips) --- */
+
+@media (max-width: 768px) {
+    .longitudinal-section-header {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .longitudinal-controls {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    #longitudinal-chart-container {
+        min-height: 280px !important;
+        overflow-x: auto;
+    }
+}
+
+/* --- Rule fix: card-title flush (no margin/border/padding) --- */
+
+/* --- Rule fix: form-select longitudinal variant --- */
+
+/* --- Rule fix: card-body flush variant --- */
+
+/* --- Rule fix: longitudinal chart container --- */
+.longitudinal-chart-container {
+    position: relative;
+    min-height: 340px;
+}
+
+/* --- Rule fix: longitudinal demo banner spaced --- */
+.longitudinal-demo-banner--spaced {
+    margin-top: 8px;
+}
+
+/* ============================================================
+   Task F — Estadísticas del servicio: filtros, charts, tabla
+   ============================================================ */
+
+/* --- Filters grid layout --- */
+.filters-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 16px;
+    margin-bottom: 16px;
+}
+
+/* --- Filter block --- */
+
+/* --- Filter actions --- */
+.filter-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 16px;
+}
+
+/* --- Filter result count --- */
+.filter-result-count {
+    margin-top: 12px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    background: var(--nx-color-modulo-suave);
+    color: var(--nx-color-modulo-texto);
+    font-size: 0.88rem;
+    font-weight: 600;
+    border: 1px solid color-mix(in srgb, var(--nx-color-modulo-texto) 20%, transparent);
+}
+
+/* --- Filter chips --- */
+
+.filter-chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: var(--nx-color-info-fondo);
+    color: var(--nx-color-info);
+    border: 1px solid var(--nx-color-info-borde);
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+/* --- Filter range row --- */
+
+/* --- Stats summary cards --- */
+
+/* --- Charts grid --- */
+.charts-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+}
+
+.chart-card {
+    padding: 18px 20px;
+    min-height: 200px;
+}
+
+.chart-empty {
+    color: var(--nx-color-texto-suave);
+    font-size: 0.88rem;
+    font-style: italic;
+    text-align: center;
+    padding: 20px 0;
+}
+
+/* --- Table responsive wrapper --- */
+
+/* --- Pagination --- */
+.table-pagination {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid var(--nx-color-borde);
+}
+
+.pagination-info {
+    font-size: 0.85rem;
+    color: var(--nx-color-texto-suave);
+    font-weight: 500;
+}
+
+.pagination-buttons {
+    display: flex;
+    gap: 8px;
+}
+
+/* --- Section title (for charts and summary sections) --- */
+.section-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 14px;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--nx-color-texto);
+}
+
+.section-title i {
+    width: 32px;
+    height: 32px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    color: var(--nx-color-modulo-texto);
+    background: var(--nx-color-modulo-suave);
+}
+
+/* --- Responsive: filters, charts --- */
+@media (max-width: 768px) {
+    .filters-grid {
+        grid-template-columns: 1fr;
+    }
+    .charts-grid {
+        grid-template-columns: 1fr;
+    }
+    .table-pagination {
+        flex-direction: column;
+        gap: 8px;
+    }
+}
+
+/* --- Fix: Form select used in filter blocks --- */
+
+/* Ensure checklist chips fit inside filter blocks */
+
+/* ============================================================
+   T2 — Temporal data points on treatment band track
+   ============================================================ */
+
+.longitudinal-data-hint {
+    margin-top: 12px;
+    color: var(--nx-color-texto-suave);
+    font-size: 0.85rem;
+    font-style: italic;
+}
+
+.longitudinal-data-point-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 10px;
+    padding: 4px 0;
+}
+
+@media (max-width: 768px) {
+    .longitudinal-data-point-row {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 4px;
+    }
+}
+
+/* ============================================================
+   T2 — Chart canvas with real Y axes (overlaid on treatment track)
+   ============================================================ */
+
+.longitudinal-chart-canvas {
+    display: flex;
+    align-items: stretch;
+    gap: 0;
+    height: 130px;
+    min-height: 90px;
+    position: relative;
+    margin-bottom: 6px;
+    border-bottom: 1px solid var(--nx-color-borde);
+}
+
+.longitudinal-chart-yaxis {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 2px 4px;
+    font-size: 0.62rem;
+    font-weight: 600;
+    color: var(--nx-color-texto-suave);
+    min-width: 48px;
+    max-width: 64px;
+    flex-shrink: 0;
+    line-height: 1.2;
+}
+
+.longitudinal-chart-yaxis--left {
+    border-right: 1px dashed var(--nx-color-borde);
+    text-align: right;
+    color: var(--nx-color-info);
+}
+
+.longitudinal-chart-yaxis--right {
+    border-left: 1px dashed var(--nx-color-borde);
+    text-align: left;
+    color: var(--nx-color-principal);
+}
+
+.longitudinal-chart-yaxis__tick {
+    display: flex;
+    flex-direction: column;
+}
+
+.longitudinal-chart-yaxis__value {
+    font-size: 0.68rem;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.longitudinal-chart-yaxis__label {
+    font-size: 0.58rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.longitudinal-chart-svg-area {
+    flex: 1 1 auto;
+    position: relative;
+    min-width: 40px;
+}
+
+.longitudinal-chart-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    overflow: visible;
+}
+
+.longitudinal-chart-line {
+    fill: none;
+    stroke-width: 2;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+}
+
+.longitudinal-chart-line--clinical {
+    stroke: var(--nx-color-info);
+}
+
+.longitudinal-chart-line--prom {
+    stroke: var(--nx-color-principal);
+}
+
+.longitudinal-chart-marker {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    cursor: pointer;
+    z-index: 2;
+    border: 2px solid var(--nx-color-superficie);
+    box-shadow: 0 1px 3px color-mix(in srgb, var(--nx-color-texto) 15%, transparent);
+    pointer-events: auto;
+}
+
+.longitudinal-chart-marker--clinical {
+    background: var(--nx-color-info);
+}
+
+.longitudinal-chart-marker--prom {
+    background: var(--nx-color-principal);
+}
+
+.longitudinal-chart-marker--single {
+    width: 12px;
+    height: 12px;
+    border-width: 3px;
+}
+
+/* T3 — Axis legend (shows which line belongs to which axis) */
+
+.longitudinal-axis-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-top: 10px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    background: var(--nx-color-fondo);
+    border: 1px solid var(--nx-color-borde);
+    font-size: 0.78rem;
+}
+
+.longitudinal-axis-legend__item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 600;
+    color: var(--nx-color-texto-suave);
+}
+
+.longitudinal-axis-legend__swatch {
+    width: 16px;
+    height: 3px;
+    border-radius: 2px;
+    display: inline-block;
+    flex-shrink: 0;
+}
+
+.longitudinal-axis-legend__swatch--clinical {
+    background: var(--nx-color-info);
+}
+
+.longitudinal-axis-legend__swatch--prom {
+    background: var(--nx-color-principal);
+}
+
+/* T4 — Adverse event marker as triangle */
+
+.event-marker--adverse {
+    width: 0 !important;
+    height: 0 !important;
+    border-radius: 0 !important;
+    background: none !important;
+    border-left: 6px solid transparent !important;
+    border-right: 6px solid transparent !important;
+    border-bottom-width: 12px;
+    border-bottom-style: solid;
+    border-top: none !important;
+    border-bottom-color: var(--nx-color-error);
+}
+
+.event-marker--adverse.event-marker--ae-low {
+    border-bottom-color: var(--nx-color-aviso);
+}
+
+.event-marker--adverse.event-marker--ae-moderate {
+    border-bottom-color: var(--nx-color-aviso);
+}
+
+.event-marker--adverse.event-marker--ae-high {
+    border-bottom-color: var(--nx-color-error);
+}
+
+.event-marker--adverse.event-marker--ae-serious {
+    border-bottom-color: var(--nx-color-error);
+}
+
+/* T5 — Dose/regimen change marker with icon */
+
+.event-marker--dose-change {
+    width: 18px !important;
+    height: 18px !important;
+    border-radius: 50%;
+    background: var(--nx-color-aviso) !important;
+    border: 2px solid var(--nx-color-superficie);
+    box-shadow: 0 1px 3px color-mix(in srgb, var(--nx-color-texto) 15%, transparent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: var(--nx-color-sobre-principal);
+    font-size: 0.6rem;
+    line-height: 1;
+}
+
+.event-marker--dose-change i {
+    font-size: 0.52rem;
+}
+
+/* T6 — Intensification / deintensification visual on treatment bands */
+
+.longitudinal-treatment-band.treatment-intensified {
+    filter: brightness(0.82);
+    border-left: 3px solid var(--nx-color-ok);
+}
+
+.longitudinal-treatment-band.treatment-deintensified {
+    filter: brightness(1.15);
+    border-left: 3px solid var(--nx-color-aviso);
+}
+
+/* T6 — Neutral state when no intensification data */
+.longitudinal-treatment-band.treatment-intensity-neutral {
+    /* default appearance, no override */
+}
+
+/* ============================================================
+   Dashboard Recomposition v20260608 — Clinical activity, PROMs,
+   Timelines, Adverse events, Comorbidities
+   ============================================================ */
+
+.clinical-activity-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 14px;
+}
+
+.clinical-activity-tile {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 18px;
+    border-radius: 12px;
+    background: var(--nx-color-fondo);
+    border: 1px solid var(--nx-color-borde);
+    min-height: 0;
+    justify-content: flex-start;
+}
+
+.clinical-activity-tile__name {
+    display: block;
+    color: var(--nx-color-texto-suave);
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.clinical-activity-tile__value {
+    display: block;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--nx-color-texto);
+    line-height: 1.2;
+}
+
+.clinical-activity-tile__trend {
+    display: block;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--nx-color-modulo-texto);
+}
+
+.clinical-activity-tile__note {
+    display: block;
+    font-size: 0.78rem;
+    color: var(--nx-color-texto-suave);
+    margin-top: 2px;
+}
+
+.comorbidity-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 14px;
+}
+
+.comorbidity-tile {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 14px 16px;
+    border-radius: 10px;
+    background: var(--nx-color-fondo);
+    border: 1px solid var(--nx-color-borde);
+    min-height: 0;
+    justify-content: flex-start;
+}
+
+.comorbidity-tile__name {
+    display: block;
+    color: var(--nx-color-texto);
+    font-size: 0.9rem;
+    font-weight: 700;
+}
+
+.comorbidity-tile__value {
+    display: block;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--nx-color-texto-suave);
+}
+
+.comorbidity-tile__note {
+    display: block;
+    font-size: 0.78rem;
+    color: var(--nx-color-texto-suave);
+}
+
+.empty-state {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 16px;
+    border-radius: 12px;
+    background: var(--nx-color-fondo);
+    border: 1px solid var(--nx-color-borde);
+    color: var(--nx-color-texto-suave);
+    font-size: 0.9rem;
+    font-style: italic;
+}
+
+.empty-state i {
+    color: var(--nx-color-texto-suave);
+}
+
+.timeline-marker--treatment {
+    background: var(--nx-color-modulo-texto);
+}
+
+.timeline-marker--change {
+    background: var(--nx-color-aviso);
+}
+
+.timeline-marker--switch {
+    background: var(--nx-color-principal);
+}
+
+/* ============================================================
+   Dashboard adverse event cards
+   ============================================================ */
+
+.adverse-event-card {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 16px 18px;
+    border-radius: 12px;
+    background: var(--nx-color-superficie);
+    border: 1px solid var(--nx-color-borde);
+    box-shadow: 0 1px 2px color-mix(in srgb, var(--nx-color-texto) 4%, transparent);
+    margin-bottom: 12px;
+}
+
+.adverse-event-card__header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: space-between;
+}
+
+.adverse-event-card__icon {
+    width: 32px;
+    height: 32px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    background: var(--nx-color-error-fondo);
+    color: var(--nx-color-error);
+    font-size: 1rem;
+    flex-shrink: 0;
+}
+
+.adverse-event-card__name {
+    font-weight: 700;
+    color: var(--nx-color-texto);
+    font-size: 0.95rem;
+    flex: 1 1 auto;
+}
+
+.adverse-event-card__detail {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    font-size: 0.85rem;
+    color: var(--nx-color-texto-suave);
+    line-height: 1.4;
+}
+
+.adverse-event-card__detail-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+}
+
+.adverse-event-card__detail-label {
+    font-weight: 600;
+    color: var(--nx-color-texto-suave);
+}
+
+.adverse-event-card__detail-value {
+    color: var(--nx-color-texto);
+    font-weight: 500;
+}
+
+.adverse-event-card__comment {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--nx-color-borde);
+    font-size: 0.82rem;
+    color: var(--nx-color-texto-suave);
+    font-style: italic;
+    line-height: 1.4;
+}
+
+.badge-gravedad {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    flex-shrink: 0;
+}
+
+.badge-gravedad-leve {
+    background: var(--nx-color-aviso-fondo);
+    color: var(--nx-color-aviso);
+    border: 1px solid var(--nx-color-aviso-borde);
+}
+
+.badge-gravedad-moderado {
+    background: var(--nx-color-aviso-fondo);
+    color: var(--nx-color-aviso);
+    border: 1px solid var(--nx-color-aviso-borde);
+}
+
+.badge-gravedad-moderada {
+    background: var(--nx-color-aviso-fondo);
+    color: var(--nx-color-aviso);
+    border: 1px solid var(--nx-color-aviso-borde);
+}
+
+.badge-gravedad-grave {
+    background: var(--nx-color-error-fondo);
+    color: var(--nx-color-error);
+    border: 1px solid var(--nx-color-error-borde);
+}
+
+/* Timeline badge for treatment type */
+.timeline-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 8px;
+    border-radius: 6px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    margin-left: 8px;
+}
+
+.timeline-badge--inicio {
+    background: var(--nx-color-ok-fondo);
+    color: var(--nx-color-ok);
+    border: 1px solid var(--nx-color-ok-borde);
+}
+
+.timeline-badge--fin {
+    background: var(--nx-color-error-fondo);
+    color: var(--nx-color-error);
+    border: 1px solid var(--nx-color-error-borde);
+}
+
+.timeline-badge--cambio {
+    background: var(--nx-color-aviso-fondo);
+    color: var(--nx-color-aviso);
+    border: 1px solid var(--nx-color-aviso-borde);
+}
+
+.timeline-badge--switch {
+    background: var(--nx-color-info-fondo);
+    color: var(--nx-color-info);
+    border: 1px solid var(--nx-color-info-borde);
+}
+
+@media (max-width: 768px) {
+    .longitudinal-chart-canvas {
+        height: 100px;
+        min-height: 70px;
+    }
+
+    .longitudinal-chart-yaxis {
+        min-width: 40px;
+        max-width: 50px;
+        font-size: 0.56rem;
+    }
+
+    .longitudinal-chart-yaxis__value {
+        font-size: 0.62rem;
+    }
+
+    .longitudinal-chart-yaxis__label {
+        font-size: 0.52rem;
+    }
+
+    .longitudinal-chart-marker {
+        width: 8px;
+        height: 8px;
+    }
+
+    .event-marker--adverse {
+        border-left-width: 5px !important;
+        border-right-width: 5px !important;
+        border-bottom-width: 10px;
+    }
+
+    .event-marker--dose-change {
+        width: 14px !important;
+        height: 14px !important;
+    }
+
+    .adverse-event-card {
+        padding: 12px;
+    }
+
+    .adverse-event-card__header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 6px;
+    }
+
+    .adverse-event-card__detail {
+        grid-template-columns: 1fr;
+    }
+
+    .comorbidity-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* ============================================================
+   Redesign Estadísticas del servicio v20260608-stats-a
+   ============================================================ */
+
+/* 1. Header ejecutivo */
+
+.stats-hero-notify {
+    position: relative;
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: var(--nx-color-fondo);
+    border: 1px solid var(--nx-color-borde);
+    color: var(--nx-color-texto-suave);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 1rem;
+    transition: background 0.15s, border-color 0.15s;
+}
+
+.stats-hero-notify:hover {
+    background: var(--nx-color-superficie-suave);
+    border-color: var(--nx-color-borde);
+}
+
+.stats-hero-notify-badge {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--nx-color-error);
+    color: var(--nx-color-sobre-principal);
+    font-size: 0.62rem;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid var(--nx-color-superficie);
+}
+
+/* 2. KPI cards */
+.stats-kpi-section {
+    margin-top: 4px;
+}
+
+/* 3. Accordion filtros avanzados */
+
+/* 4. Filtros rápidos */
+.stats-quick-filters-section {
+    margin-top: 4px;
+}
+
+.stats-quick-filters-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 10px;
+    padding: 14px 18px;
+    border-radius: 14px;
+    background: var(--nx-color-superficie);
+    border: 1px solid var(--nx-color-borde);
+}
+
+.stats-quick-filter-group {
+    flex: 1 1 140px;
+    min-width: 0;
+}
+
+/* 5. Cohort section */
+.stats-cohort-section {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.stats-cohort-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.stats-cohort-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--nx-color-texto);
+}
+
+.stats-cohort-label i {
+    color: var(--nx-color-modulo-texto);
+}
+
+.stats-cohort-pills {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-left: 4px;
+}
+
+.stats-cohort-empty {
+    font-size: 0.85rem;
+    font-weight: 400;
+    color: var(--nx-color-texto-suave);
+    font-style: italic;
+}
+
+.stats-cohort-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: var(--nx-color-info-fondo);
+    border: 1px solid var(--nx-color-info-borde);
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--nx-color-info);
+}
+
+.stats-cohort-chip-remove {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--nx-color-info-fondo);
+    color: var(--nx-color-info);
+    font-size: 0.7rem;
+    font-weight: 700;
+    cursor: pointer;
+    line-height: 1;
+    transition: background 0.15s;
+}
+
+.stats-cohort-chip-remove:hover {
+    background: var(--nx-color-info-fondo);
+    color: var(--nx-color-info);
+}
+
+/* 6. Charts grid 4 bloques */
+.stats-charts-section {
+    margin-top: 4px;
+}
+
+.stats-charts-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+}
+
+.stats-chart-block-subtitle {
+    margin: 0 0 8px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--nx-color-texto);
+}
+
+.stats-chart-block-subgroup {
+    margin-bottom: 16px;
+    margin-top: 20px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--nx-color-borde);
+}
+
+.stats-chart-block-subgroup:first-child {
+    margin-top: 0;
+}
+
+.stats-chart-block-subgroup:last-child {
+    border-bottom: none;
+    margin-bottom: 0;
+    padding-bottom: 0;
+}
+
+.stats-chart-block-content {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+/* Filas internas para bloques ¿Quiénes son? y ¿Qué tratamiento? */
+
+/* Panel de filtros avanzados (independiente, sin accordion exterior) */
+
+/* Mini bar charts inside blocks */
+.stats-mini-bars {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.stats-mini-bar-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.stats-mini-bar-label {
+    flex: 0 0 100px;
+    font-size: 0.78rem;
+    color: var(--nx-color-texto-suave);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.stats-mini-bar-track {
+    flex: 1 1 auto;
+    height: 10px;
+    border-radius: 5px;
+    background: var(--nx-color-superficie-suave);
+    overflow: hidden;
+    min-width: 30px;
+}
+
+.stats-mini-bar-fill {
+    height: 100%;
+    border-radius: 5px;
+    background: var(--nx-color-modulo-texto);
+    min-width: 2px;
+    transition: width 0.3s ease;
+}
+
+.stats-mini-bar-value {
+    flex: 0 0 24px;
+    text-align: right;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--nx-color-texto);
+}
+
+/* Donut charts CSS-only */
+.stats-donut-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.stats-donut-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+}
+
+.stats-donut-label {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--nx-color-texto-suave);
+    text-align: center;
+}
+
+.stats-donut-ring {
+    position: relative;
+    width: 150px;
+    height: 150px;
+    border-radius: 50%;
+}
+
+.stats-donut-inner {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: var(--nx-color-superficie);
+    margin: 20px;
+    z-index: 2;
+}
+
+.stats-donut-value {
+    font-size: 1.6rem;
+    font-weight: 800;
+    color: var(--nx-color-texto);
+    line-height: 1;
+}
+
+.stats-donut-unit {
+    font-size: 0.75rem;
+    color: var(--nx-color-texto-suave);
+    font-weight: 600;
+}
+
+.stats-donut-legend {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 4px;
+}
+
+.stats-donut-legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 0.78rem;
+    color: var(--nx-color-texto-suave);
+}
+
+.stats-donut-legend-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    display: inline-block;
+}
+
+.stats-donut-legend-count {
+    font-weight: 700;
+    color: var(--nx-color-texto);
+}
+
+/* 7. Table */
+.stats-table-section {
+    padding: 20px 24px;
+}
+
+.stats-table-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 14px;
+}
+
+.stats-table-title {
+    margin: 0;
+}
+
+/* Semantic colors for table cells */
+
+.stats-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+}
+
+.stats-badge--alto { background: var(--nx-color-error-fondo); color: var(--nx-color-error); border: 1px solid var(--nx-color-error-borde); }
+.stats-badge--bajo { background: var(--nx-color-ok-fondo); color: var(--nx-color-ok); border: 1px solid var(--nx-color-ok-borde); }
+.stats-badge--pendiente { background: var(--nx-color-principal-suave); color: var(--nx-color-principal); border: 1px solid var(--nx-color-principal-suave); }
+.stats-badge--validado { background: var(--nx-color-modulo-suave); color: var(--nx-color-modulo-texto); border: 1px solid var(--nx-color-modulo-borde); }
+
+/* 8. Demo footer */
+.stats-demo-footer {
+    padding: 14px 18px;
+    border-radius: 12px;
+    background: var(--nx-color-modulo-suave);
+    border: 1px solid var(--nx-color-ok-borde);
+    color: var(--nx-color-modulo-texto);
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.stats-demo-footer-content {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.stats-demo-footer-content i {
+    color: var(--nx-color-modulo-texto);
+}
+
+/* 9. Empty state */
+.stats-empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    padding: 48px 24px;
+    border-radius: 16px;
+    background: var(--nx-color-superficie);
+    border: 1px solid var(--nx-color-borde);
+    text-align: center;
+}
+
+.stats-empty-state-icon {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: var(--nx-color-superficie-suave);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 4px;
+}
+
+.stats-empty-state-icon i {
+    font-size: 1.5rem;
+    color: var(--nx-color-texto-suave);
+}
+
+.stats-empty-state-title {
+    margin: 0;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--nx-color-texto);
+}
+
+.stats-empty-state-desc {
+    margin: 0;
+    color: var(--nx-color-texto-suave);
+    font-size: 0.9rem;
+    max-width: 42ch;
+}
+
+/* Responsive */
+
+@media (max-width: 1100px) {
+
+    .stats-charts-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .filters-grid {
+        gap: 12px;
+    }
+}
+
+@media (max-width: 900px) {
+    .stats-charts-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 768px) {
+
+    .stats-quick-filters-row {
+        padding: 12px;
+    }
+
+    .stats-quick-filter-group {
+        flex: 1 1 100%;
+    }
+
+    .stats-charts-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .stats-donut-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .stats-cohort-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .stats-table-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}
+
+@media (max-width: 600px) {
+
+    .filters-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 500px) {
+    .stats-charts-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .stats-donut-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .stats-quick-filter-group {
+        flex: 1 1 100%;
+    }
+
+    .stats-quick-filters-row {
+        padding: 10px;
+    }
+}
+
+.validation-modules-nav {
+    margin: 18px 0 26px;
+    padding: 18px 20px;
+    border: 1px solid var(--nx-color-borde);
+    border-radius: 14px;
+    background: var(--nx-color-fondo);
+}
+
+.validation-modules-nav__links,
+.validation-module__actions,
+.causality-result-grid,
+.other-drug-card__header {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+}
+
+.validation-module {
+    margin-top: 22px;
+    padding-top: 22px;
+    border-top: 1px solid var(--nx-color-borde);
+}
+
+.validation-module__intro {
+    margin: 0 0 14px;
+    color: var(--nx-color-texto-suave);
+    line-height: 1.6;
+}
+
+.validation-module-link {
+    min-height: 42px;
+}
+
+.validation-note-block {
+    margin-top: 14px;
+    padding: 14px 16px;
+    border-radius: 12px;
+    border: 1px solid var(--nx-color-borde);
+    background: var(--nx-color-fondo);
+}
+
+.validation-note-block__label {
+    display: block;
+    margin-bottom: 6px;
+    color: var(--nx-color-texto-suave);
+    font-size: 0.77rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.validation-note-block__value {
+    margin: 0;
+    color: var(--nx-color-texto);
+    line-height: 1.55;
+}
+
+.empty-state {
+    margin: 0 0 14px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    border: 1px dashed var(--nx-color-borde);
+    background: var(--nx-color-fondo);
+    color: var(--nx-color-texto-suave);
+}
+
+.other-drugs-list {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.other-drug-card {
+    padding: 18px;
+    border-radius: 14px;
+    border: 1px solid var(--nx-color-borde);
+    background: var(--nx-color-superficie);
+}
+
+.other-drug-card__title {
+    margin: 0;
+    font-size: 0.95rem;
+    color: var(--nx-color-texto);
+}
+
+.other-drug-card__grid {
+    margin-top: 14px;
+}
+
+.btn-add-drug {
+    min-height: 46px;
+}
+
+.btn-remove-drug {
+    margin-left: auto;
+}
+
+.causality-question-list {
+    display: grid;
+    gap: 14px;
+}
+
+.causality-question {
+    padding: 14px 16px;
+    border-radius: 12px;
+    border: 1px solid var(--nx-color-borde);
+    background: var(--nx-color-fondo);
+}
+
+.causality-question label {
+    margin-bottom: 10px;
+}
+
+.causality-score-hint {
+    display: none;
+}
+
+.causality-result-grid {
+    margin-top: 16px;
+}
+
+.notice-box.notice-box--info {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    padding: 12px 14px;
+    border-radius: 12px;
+    border: 1px solid var(--nx-color-info-borde);
+    background: var(--nx-color-info-fondo);
+    color: var(--nx-color-info);
+}
+
+.notice-box.notice-box--info span {
+    line-height: 1.5;
+}
+
+@media (max-width: 768px) {
+    .validation-modules-nav__links,
+    .validation-module__actions,
+    .causality-result-grid,
+    .other-drug-card__header {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .btn-remove-drug {
+        margin-left: 0;
+    }
+}
+
+.catalog-sidebar-note {
+    margin: 10px 0 0;
+    color: var(--nx-color-texto-suave);
+    font-size: 0.78rem;
+    line-height: 1.45;
+}
+
+/* WO8.1c.7/8 — Enfermería grid y headers (cards reusan pending-validation-card) */
+
+/* Status badge variants for Enfermería cards */
+
+/* Enfermería group header */
+.enfermeria-group__header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--nx-color-texto);
+    margin: 16px 0 8px;
+    padding-bottom: 6px;
+    border-bottom: 2px solid var(--nx-color-borde);
+}
+.enfermeria-group__header:first-child {
+    margin-top: 4px;
+}
+.enfermeria-group__header i {
+    width: 16px;
+    text-align: center;
+}
+.enfermeria-group__header.enf-group--ok { color: var(--nx-color-ok); border-color: var(--nx-color-ok-borde); }
+.enfermeria-group__header.enf-group--vigilance { color: var(--nx-color-aviso); border-color: var(--nx-color-aviso-borde); }
+.enfermeria-group__header.enf-group--blocked { color: var(--nx-color-error); border-color: var(--nx-color-error-borde); }
+
+/* Enfermería board heading */
+/* WO4 - Actividad servicio: validaciones pendientes panel */
+.actividad-panel {
+    margin: 0;
+}
+.actividad-panel:focus {
+    outline: none;
+}
+.actividad-panel__empty {
+    color: var(--nx-color-texto-suave);
+    font-size: 0.86rem;
+    margin: 0;
+}
+
+/* ============================================================
+   WO5B.3 T4 — Mejora estética/usabilidad Naranjo y Karch-Lasagna
+   ============================================================ */
+
+/* Cabecera con título + subtítulo */
+
+/* Ayuda y referencia */
+.causality-help-text {
+    margin: 0 0 12px;
+    color: var(--nx-color-texto-suave);
+    font-size: 0.85rem;
+    line-height: 1.5;
+}
+
+.ea-suspect-list {
+    display: grid;
+    gap: 0.55rem;
+}
+
+.ea-suspect-option {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.65rem 0.75rem;
+    border: 1px solid var(--nx-color-borde);
+    border-radius: 10px;
+    background: var(--nx-color-fondo);
+    cursor: pointer;
+}
+
+.ea-suspect-option input {
+    flex: 0 0 auto;
+}
+
+.causality-footer-ref {
+    margin: 14px 0 0;
+    color: var(--nx-color-texto-suave);
+    font-size: 0.78rem;
+    font-style: italic;
+    text-align: right;
+}
+
+/* Resultado destacado arriba */
+.causality-result-grid--top {
+    margin: 0 0 12px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: var(--nx-color-modulo-suave);
+    border: 1px solid var(--nx-color-modulo-borde);
+}
+
+.causality-result-grid--top .info-field,
+.causality-result-grid--top .dato-resumen {
+    background: transparent;
+    border: none;
+    padding: 0;
+    flex: 1;
+    min-width: 140px;
+}
+
+.causality-result-grid--top .info-field__value,
+.causality-result-grid--top .dato-resumen__valor {
+    color: var(--nx-color-modulo-texto);
+}
+
+/* Colapsable de criterios */
+.causality-details {
+    margin: 0;
+}
+
+.causality-summary {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: var(--nx-color-fondo);
+    border: 1.5px solid var(--nx-color-borde);
+    color: var(--nx-color-texto);
+    font-weight: 700;
+    font-size: 0.9rem;
+    cursor: pointer;
+    user-select: none;
+    list-style: none;
+    margin-bottom: 10px;
+}
+
+.causality-summary::-webkit-details-marker {
+    display: none;
+}
+
+.causality-summary:hover {
+    background: var(--nx-color-superficie-suave);
+    border-color: var(--nx-color-borde);
+}
+
+.causality-summary__icon {
+    font-size: 0.8rem;
+    color: var(--nx-color-texto-suave);
+    transition: transform 0.15s ease;
+}
+
+.causality-details[open] > .causality-summary {
+    margin-bottom: 10px;
+}
+
+.causality-details[open] > .causality-summary .causality-summary__icon {
+    transform: rotate(90deg);
+}
+
+/* Preguntas compactas en fila */
+.causality-question-list {
+    gap: 8px;
+}
+
+.causality-question {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--nx-color-borde);
+    background: var(--nx-color-fondo);
+    flex-wrap: wrap;
+}
+
+.causality-question:nth-child(even) {
+    background: var(--nx-color-superficie-suave);
+}
+
+.causality-question:hover {
+    border-color: var(--nx-color-borde);
+}
+
+.causality-question label {
+    flex: 1 1 auto;
+    min-width: 180px;
+    margin-bottom: 0;
+    line-height: 1.35;
+}
+
+.causality-chip-group {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    margin-top: 0.25rem;
+}
+.causality-chip {
+    padding: 0.35rem 0.85rem;
+    border: 1px solid var(--border-color, var(--nx-color-borde));
+    border-radius: 999px;
+    background: var(--bg-color, var(--nx-color-superficie));
+    color: var(--text-color, var(--nx-color-texto));
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    line-height: 1.4;
+}
+.causality-chip:hover {
+    border-color: var(--primary-color, var(--nx-color-info));
+    background: var(--primary-light, var(--nx-color-info-fondo));
+}
+.causality-chip--active {
+    background: var(--primary-color, var(--nx-color-info));
+    color: var(--nx-color-sobre-principal);
+    border-color: var(--primary-color, var(--nx-color-info));
+}
+.causality-chip--active:hover {
+    background: var(--primary-dark, var(--nx-color-info));
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .causality-question {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+    }
+
+    .causality-question label {
+        min-width: auto;
+    }
+
+    .causality-result-grid--top {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .causality-footer-ref {
+        text-align: left;
+    }
+}
+
+/* ============================================================
+   WO5B.3 T5+T6 — Tarjetas compactadas
+   ============================================================ */
+
+.catalog-sidebar-block--compact {
+    margin-top: 10px;
+    padding: 10px 12px;
+}
+
+.catalog-sidebar-block--compact .catalog-sidebar-header {
+    margin-bottom: 6px;
+    font-size: 0.82rem;
+}
+
+.catalog-sidebar-block--compact .catalog-sidebar-status {
+    font-size: 0.8rem;
+    line-height: 1.35;
+}
+
+.catalog-sidebar-info {
+    margin-left: auto;
+    color: var(--nx-color-texto-suave);
+    font-size: 0.85rem;
+    cursor: help;
+}
+
+.catalog-sidebar-block--compact .catalog-sidebar-note {
+    margin: 4px 0 0;
+    font-size: 0.72rem;
+    color: var(--nx-color-texto-suave);
+}
+
+.validation-modules-nav-card--compact {
+    padding: 14px 16px;
+}
+
+.validation-modules-nav--compact {
+    margin: 0;
+    padding: 0;
+    border: none;
+    background: transparent;
+}
+
+.validation-modules-nav__links--compact {
+    gap: 8px;
+}
+
+/* ============================================================
+   WO5C.2 T2 — Tarjeta de contexto CIMA: principio activo
+   ============================================================ */
+
+.cima-context-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    margin-top: 16px;
+    padding: 16px 18px;
+    border-radius: 14px;
+    background: var(--nx-color-superficie);
+    border: 1px solid var(--nx-color-borde);
+    border-left: 5px solid var(--nx-color-modulo-texto);
+    box-shadow: 0 2px 8px color-mix(in srgb, var(--nx-color-principal) 6%, transparent);
+}
+
+.cima-context-card__icon {
+    flex-shrink: 0;
+    width: 38px;
+    height: 38px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    background: var(--nx-color-modulo-suave);
+    color: var(--nx-color-modulo-texto);
+    font-size: 1rem;
+}
+
+.cima-context-card__body {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+    flex: 1 1 auto;
+}
+
+.cima-context-card__label {
+    display: block;
+    color: var(--nx-color-texto-suave);
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.cima-context-card__value {
+    display: block;
+    color: var(--nx-color-texto);
+    font-size: 1.15rem;
+    font-weight: 700;
+    line-height: 1.35;
+    word-break: break-word;
+}
+
+.cima-context-card__hint {
+    display: block;
+    color: var(--nx-color-texto-suave);
+    font-size: 0.82rem;
+    line-height: 1.45;
+}
+
+@media (max-width: 768px) {
+    .cima-context-card {
+        flex-direction: column;
+        gap: 10px;
+        padding: 14px;
+    }
+
+    .cima-context-card__value {
+        font-size: 1.05rem;
+    }
+}
+
+/* ============================================================
+   WO Prebiológico — status indicators & chips
+   ============================================================ */
+
+
+
+/* WO8.1c.10 — Enfermería prebiológico detail panel (expand/colapsar) */
+.enfermeria-detail-panel {
+    display: none;
+    padding: 10px 12px;
+    margin-top: 4px;
+    border-radius: 8px;
+    background: var(--nx-color-fondo);
+    border: 1px solid var(--nx-color-borde);
+    font-size: 0.82rem;
+}
+.enfermeria-detail-panel.open {
+    display: block;
+}
+.enfermeria-detail-panel__title {
+    font-weight: 600;
+    color: var(--nx-color-texto);
+    margin: 0 0 8px;
+    font-size: 0.84rem;
+}
+.enfermeria-detail-panel__grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px 12px;
+}
+.enfermeria-detail-panel__item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 0;
+}
+.enfermeria-detail-panel__item-label {
+    color: var(--nx-color-texto-suave);
+    min-width: 80px;
+}
+.enfermeria-detail-panel__item-value {
+    font-weight: 600;
+}
+
+/* Color-coded prebio chips */
+
+/* WO8: Ocultar bloques legacy en validación inicial */
+#modSeguimientoEaHandoff.hidden { display: none !important; }
+
+/* WO8: Farmacéutico responsable compacto — mantener visible pero no como tarjeta */
+.validation-meta-line { /* ya compacto */ }
+
+/* === Prebiologico chips === */
+.pb-chips-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.pb-chip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--nx-color-superficie);
+  border: 1px solid var(--nx-color-borde);
+  transition: box-shadow 0.15s;
+}
+.pb-chip:hover { box-shadow: 0 2px 8px color-mix(in srgb, var(--nx-color-texto) 6%, transparent); }
+.pb-chip__icon { font-size: 1rem; color: var(--nx-color-texto-suave); width: 20px; text-align: center; }
+.pb-chip__label { font-size: 0.82rem; color: var(--nx-color-texto); font-weight: 500; flex: 1; }
+.pb-chip__status { font-size: 0.75rem; font-weight: 700; padding: 2px 10px; border-radius: 999px; white-space: nowrap; }
+.pb-chip__status[data-estado="OK"],
+.pb-chip__status[data-estado="Negativo"],
+.pb-chip__status[data-estado="No precisa"] {
+  background: var(--nx-color-ok-fondo); color: var(--nx-color-ok);
+}
+.pb-chip__status[data-estado="Pendiente"] {
+  background: var(--nx-color-aviso-fondo); color: var(--nx-color-aviso);
+}
+.pb-chip__status[data-estado="Bloqueante"],
+.pb-chip__status[data-estado="Positivo/alterado"] {
+  background: var(--nx-color-error-fondo); color: var(--nx-color-error);
+}
+.pb-chip__status[data-estado="No informado"] {
+  background: var(--nx-color-superficie-suave); color: var(--nx-color-texto-suave);
+}
+
+/* Catalog note badge for validated treatment */
+.catalog-note-badge {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  margin-bottom: 14px;
+  background: var(--nx-color-info-fondo);
+  border: 1px solid var(--nx-color-info-borde);
+  border-radius: 8px;
+  font-size: 0.78rem;
+  color: var(--nx-color-info);
+}
+.catalog-note-badge i { color: var(--nx-color-info); }
+
+.card-title--prebio-upper { margin-top: 12px; }
+
+.prebio-upper-summary {
+    font-size: 0.85rem;
+    color: var(--text-muted, var(--nx-color-texto-suave));
+    margin-top: 4px;
+}
+
+/* WO-FH-EVALUATION-FLOW-REALIGN-01 — feedback local subordinado al acto */
+.evaluation-ledger-feedback {
+    margin: 0.65rem 0;
+}
+
+.evaluation-ledger-status,
+.evaluation-ledger-previous-notice {
+    border: 1px solid var(--nx-color-borde);
+    border-radius: 6px;
+    background: var(--nx-color-info-fondo);
+    color: var(--nx-color-texto);
+    font-size: 0.88rem;
+    line-height: 1.35;
+    padding: 0.55rem 0.7rem;
+}
+
+.evaluation-ledger-status:empty { display: none; }
+.evaluation-ledger-status--success { border-color: var(--nx-color-ok-borde); background: var(--nx-color-ok-fondo); color: var(--nx-color-ok); }
+.evaluation-ledger-status--error { border-color: var(--nx-color-error-borde); background: var(--nx-color-error-fondo); color: var(--nx-color-error); }
+
+.evaluation-ledger-previous-notice p { margin: 0 0 0.45rem; }
+.evaluation-ledger-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+}
+
+@media (max-width: 1024px) {
+    .evaluation-ledger-feedback { width: 100%; }
+    .evaluation-ledger-actions { align-items: stretch; flex-direction: column; }
+    .evaluation-ledger-actions .btn { width: 100%; }
+}
+
+/* T6 #298 — transient unified-intake preview and per-source gates. */
+.fh-intake-review__intro {
+    max-width: 72ch;
+    margin: 0 0 14px;
+    color: var(--nx-color-texto-suave);
+    line-height: 1.55;
+}
+.fh-intake-review__patient {
+    display: flex;
+    width: fit-content;
+    margin: 0 0 14px;
+    padding: 7px 11px;
+    border: 1px solid var(--nx-color-borde);
+    border-radius: 8px;
+    background: var(--nx-color-fondo);
+    color: var(--nx-color-texto);
+    font-weight: 700;
+}
+.fh-intake-review textarea {
+    min-height: 12rem;
+    margin-top: 7px;
+    resize: vertical;
+}
+.fh-intake-review__actions { align-items: center; }
+.fh-intake-review__panel {
+    display: grid;
+    gap: 16px;
+    margin-top: 22px;
+}
+.fh-intake-source {
+    min-width: 0;
+    padding: 18px;
+    border: 1px solid var(--nx-color-borde);
+    border-radius: 12px;
+    background: var(--nx-color-superficie);
+}
+.fh-intake-source__heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+.fh-intake-source__heading h3 { margin: 0; color: var(--nx-color-texto); }
+.fh-intake-gate { margin: 10px 0 14px; color: var(--nx-color-texto); overflow-wrap: anywhere; }
+.fh-intake-concepts { display: grid; gap: 8px; margin: 0 0 14px; }
+.fh-intake-concept {
+    display: grid;
+    grid-template-columns: minmax(9rem, 0.7fr) minmax(0, 1.3fr);
+    gap: 4px 14px;
+    padding-block: 8px;
+    border-bottom: 1px solid var(--nx-color-borde);
+}
+.fh-intake-concept dt { color: var(--nx-color-texto); font-weight: 700; }
+.fh-intake-concept dd { margin: 0; color: var(--nx-color-texto); overflow-wrap: anywhere; }
+.fh-intake-provenance { grid-column: 1 / -1; color: var(--nx-color-texto-suave); overflow-wrap: anywhere; }
+.fh-intake-empty, .fh-intake-global-block { color: var(--nx-color-aviso); font-weight: 700; }
+.fh-intake-raw { margin-top: 10px; color: var(--nx-color-texto); }
+.fh-intake-raw summary { cursor: pointer; font-weight: 700; }
+.fh-intake-raw pre {
+    max-height: 15rem;
+    overflow: auto;
+    padding: 12px;
+    border-radius: 8px;
+    background: var(--nx-color-superficie-suave);
+    color: var(--nx-color-texto);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 640px) {
+    .fh-intake-concept { grid-template-columns: 1fr; }
+    .fh-intake-source__heading { align-items: flex-start; flex-direction: column; }
+}
+
+/* T7 #299 — per-concept explicit apply decisions (D11/D16). */
+.fh-intake-decision__title {
+    margin: 4px 0 0;
+    padding-top: 8px;
+    border-top: 1px solid var(--nx-color-borde);
+    color: var(--nx-color-texto);
+}
+.fh-intake-decision {
+    min-width: 0;
+    padding: 14px 16px;
+    border: 1px solid var(--nx-color-borde);
+    border-left: 4px solid var(--nx-color-tenue);
+    border-radius: 10px;
+    background: var(--nx-color-superficie);
+}
+.fh-intake-decision__heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 6px;
+}
+.fh-intake-decision__heading strong { color: var(--nx-color-texto); }
+.fh-intake-decision__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 18px;
+    margin: 0 0 8px;
+    color: var(--nx-color-texto);
+    overflow-wrap: anywhere;
+}
+.fh-intake-decision__note {
+    margin: 4px 0 8px;
+    color: var(--nx-color-texto-suave);
+    overflow-wrap: anywhere;
+}
+.fh-intake-decision__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 8px;
+}
+.fh-intake-decision .fh-intake-provenance { margin: 2px 0 0; }
+
+/* T8 #300 — intake-review lifecycle, reparse/reapply and safe global apply (D11/D16). */
+.fh-intake-lifecycle {
+    margin: 0 0 10px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: var(--nx-color-info-fondo);
+    color: var(--nx-color-info);
+    font-weight: 600;
+    font-size: 0.85rem;
+    overflow-wrap: anywhere;
+}
+.fh-intake-decision__heading .status-badge + .status-badge { margin-left: 6px; }
+.fh-intake-global-apply {
+    margin-top: 14px;
+    padding: 14px 16px;
+    border: 1px solid var(--nx-color-tenue);
+    border-left: 4px solid var(--nx-color-info);
+    border-radius: 10px;
+    background: var(--nx-color-fondo);
+}
+.fh-intake-global-apply h4 { margin: 0 0 6px; color: var(--nx-color-texto); }
+.fh-intake-global-staged {
+    margin: 8px 0;
+    padding-left: 20px;
+    color: var(--nx-color-texto);
+}
+.fh-intake-global-result {
+    margin: 10px 0 0;
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: var(--nx-color-ok-fondo);
+    color: var(--nx-color-ok);
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 640px) {
+    .fh-intake-decision__heading { align-items: flex-start; flex-direction: column; }
+}
+
+/* ============================================================================
+   WO-NEXUS-FARMACIA-INICIO-ATTENTION-VISUAL-01
+   Compact "Requiere atención" block on Farmacia Inicio.
+   Page-scoped: only #inicioResumen / .inicio-* selectors. Generic .dashboard-card
+   and .section-title semantics are reused, never redefined here.
+   ============================================================================ */
+
+/* Sin caja propia: cada tarjeta lleva la suya (tramo 7, sin franja de color) */
+.inicio-resumen {
+    display: grid;
+    gap: 16px;
+}
+
+.inicio-resumen__header {
+    margin: 0;
+}
+
+.inicio-resumen__title {
+    margin: 0 0 6px;
+    font-size: 1.08rem;
+    font-weight: 800;
+    color: var(--nx-color-texto);
+}
+
+.inicio-resumen__copy {
+    margin: 0;
+    color: var(--nx-color-texto-suave);
+    font-size: 0.86rem;
+    line-height: 1.5;
+}
+
+.inicio-resumen__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 14px;
+    align-items: stretch;
+}
+
+.inicio-resumen-card {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-height: 235px;
+}
+
+.inicio-resumen-card .section-title {
+    margin: 0 0 12px;
+    font-size: 0.95rem;
+}
+
+.inicio-resumen-card__total {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    margin: 0 0 14px;
+}
+
+.inicio-resumen-card__total-value {
+    font-size: 32px;
+    line-height: 1;
+    font-weight: 800;
+    color: var(--nx-color-modulo-texto);
+    font-variant-numeric: tabular-nums;
+}
+
+.inicio-resumen-card__total-label {
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--nx-color-texto-suave);
+}
+
+.inicio-status-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 0 0 16px;
+    padding: 0;
+    list-style: none;
+}
+
+.inicio-status-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 7px 10px;
+    border-radius: 10px;
+    border: 1px solid transparent;
+    font-size: 0.82rem;
+    font-weight: 600;
+}
+
+.inicio-status-row__label {
+    min-width: 0;
+}
+
+.inicio-status-row__value {
+    flex: 0 0 auto;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+}
+
+.inicio-status-row--listas {
+    background: var(--nx-color-ok-fondo);
+    border-color: var(--nx-color-ok-borde);
+    color: var(--nx-color-ok);
+}
+
+.inicio-status-row--vigilancia {
+    background: var(--nx-color-aviso-fondo);
+    border-color: var(--nx-color-aviso-borde);
+    color: var(--nx-color-aviso);
+}
+
+.inicio-status-row--bloqueadas {
+    background: var(--nx-color-error-fondo);
+    border-color: var(--nx-color-error-borde);
+    color: var(--nx-color-error);
+}
+
+/* Sin ninguna bloqueada no hay nada que avisar: gris, no rojo (H-23, Sil 22-11). */
+.inicio-status-row--bloqueadas.inicio-status-row--cero {
+    background: var(--nx-color-superficie-suave);
+    border-color: var(--nx-color-borde);
+    color: var(--nx-color-texto-suave);
+}
+
+.inicio-resumen-card__cta {
+    align-self: flex-start;
+    margin-top: auto;
+}
+
+.inicio-resumen-card--futura {
+    background: var(--nx-color-fondo);
+    border: 1px dashed var(--nx-color-borde);
+    box-shadow: none;
+}
+
+.inicio-resumen-card--futura .section-title {
+    color: var(--nx-color-texto-suave);
+}
+
+.inicio-resumen-card--futura .section-title i {
+    color: var(--nx-color-texto-suave);
+    background: var(--nx-color-superficie-suave);
+}
+
+.inicio-futura__state {
+    margin: auto 0;
+    text-align: center;
+}
+
+.inicio-futura__count {
+    margin: 0;
+    font-size: 30px;
+    line-height: 1;
+    font-weight: 800;
+    color: var(--nx-color-texto-suave);
+}
+
+.inicio-futura__estado {
+    margin: 6px 0 0;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--nx-color-texto-suave);
+}
+
+@media (max-width: 640px) {
+    .inicio-resumen {
+        padding: 18px;
+    }
+
+    .inicio-resumen-card {
+        min-height: 0;
+    }
+}
+
+/* #576 Informe trimestral Cosentyx — superficie Informes separada del análisis poblacional */
+
+.stats-view-switcher-section {
+    margin: 18px 0 0;
+}
+
+.stats-view-switcher {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.stats-view-btn[aria-pressed="true"] {
+    background: var(--nx-color-info);
+    border-color: var(--nx-color-info);
+    color: var(--nx-color-sobre-principal);
+}
+
+main.farmacia-informes-mode .stats-population-only {
+    display: none !important;
+}
+
+/* Informes — entrada neutral (#594): las tablas anchas del reporte
+ * (min-width 900px) y la rejilla de KPIs desplazan/refluyen dentro de la
+ * sección sin forzar desbordamiento horizontal de página. */
+main.farmacia-informes-mode {
+    min-width: 0;
+}
+
+main.farmacia-informes-mode #informes-section {
+    min-width: 0;
+}
+
+/* En columna (viewport estrecho) el main se dimensiona por contenido: se
+ * le da ancho definido para que la sección y sus tablas/KPIs encogan al
+ * viewport en lugar de ensanchar la página. */
+@media (max-width: 1024px) {
+    main.farmacia-informes-mode {
+        width: 100%;
+    }
+
+    main.farmacia-informes-mode #informes-section {
+        width: 100%;
+    }
+}
+
+.informes-section {
+    display: none;
+    margin-top: 18px;
+}
+
+main.farmacia-informes-mode .informes-section {
+    display: block;
+}
+
+.informes-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.informes-subtitle {
+    margin: 6px 0 0;
+    max-width: 640px;
+    color: var(--nx-color-texto-suave);
+    font-size: 0.85rem;
+}
+
+.informes-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+}
+
+.informes-quarter-label {
+    color: var(--nx-color-texto);
+    font-size: 0.85rem;
+    font-weight: 700;
+}
+
+.informes-quarter-select {
+    min-width: 130px;
+    padding: 8px 10px;
+    border: 1px solid var(--nx-color-borde);
+    border-radius: 8px;
+    background: var(--nx-color-superficie);
+}
+
+.informes-notice {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 14px 0 0;
+    padding: 10px 14px;
+    border: 1px solid var(--nx-color-aviso);
+    border-radius: 8px;
+    background: var(--nx-color-aviso-fondo);
+    color: var(--nx-color-aviso);
+    font-weight: 600;
+    font-size: 0.85rem;
+}
+
+.informes-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 12px;
+    margin: 16px 0;
+}
+
+.informes-kpi {
+    padding: 12px 14px;
+    border: 1px solid var(--nx-color-borde);
+    border-radius: 10px;
+    background: var(--nx-color-fondo);
+}
+
+.informes-kpi-label {
+    color: var(--nx-color-texto-suave);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.informes-kpi-value {
+    margin-top: 4px;
+    color: var(--nx-color-texto);
+    font-size: 26px;
+    font-weight: 800;
+    line-height: 1;
+}
+
+.informes-kpi--total {
+    border-color: var(--nx-color-info-borde);
+    background: var(--nx-color-info-fondo);
+}
+
+/* Informes — report selector (#579) */
+.informes-report-controls {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+}
+
+.informes-report-controls[hidden] {
+    display: none !important;
+}
+
+.informes-report-panel[hidden] {
+    display: none !important;
+}
+
+/* Informes — entrada neutral (#594): el CTA solo actúa con la selección
+ * progresiva completa; deshabilitado nunca debe parecer invocable. */
+#informes-view-report:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+.informes-period-line {
+    margin: 12px 0 0;
+    color: var(--nx-color-texto);
+    font-size: 0.9rem;
+}
+
+.kisqali-ciclos-row > td {
+    background: var(--nx-color-fondo);
+}
+
+.kisqali-ciclos-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.8rem;
+}
+
+.kisqali-ciclos-table th,
+.kisqali-ciclos-table td {
+    padding: 6px 8px;
+    border: 1px solid var(--nx-color-borde);
+    text-align: left;
+    vertical-align: top;
+}
+
+.kisqali-ciclos-toggle {
+    white-space: nowrap;
+}
+
+/* T2 #595 — Kisqali composición ejecutiva (page-local, sin rediseño
+ * global): dos KPI héroes en azul profundo/blanco, barras horizontales
+ * de dosis de cierre en DOM/CSS nativo, métrica secundaria contenida y
+ * detalle progresivo colapsado. La tabla de seis columnas desplaza
+ * DENTRO de su contenedor, nunca la página. */
+.kisqali-hero-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin: 16px 0 4px;
+}
+
+.informes-kpi.kisqali-hero {
+    background: var(--nx-color-superficie);
+    border: 1px solid var(--nx-color-borde);
+    border-top: 4px solid var(--nx-color-texto);
+    border-radius: 12px;
+    padding: 16px 18px;
+    box-shadow: 0 8px 20px color-mix(in srgb, var(--nx-color-info) 8%, transparent);
+}
+
+.kisqali-hero .informes-kpi-label {
+    color: var(--nx-color-texto);
+    font-size: 0.78rem;
+}
+
+.kisqali-hero .informes-kpi-value {
+    color: var(--nx-color-texto);
+    font-size: 34px;
+}
+
+.kisqali-hero-note {
+    margin-top: 6px;
+    color: var(--nx-color-texto-suave);
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.kisqali-regimen-note {
+    margin: 8px 0 0;
+    color: var(--nx-color-texto-suave);
+    font-size: 0.82rem;
+    line-height: 1.5;
+    max-width: 78ch;
+}
+
+.kisqali-closing {
+    margin: 14px 0 0;
+    padding: 16px 18px;
+    border: 1px solid var(--nx-color-borde);
+    border-radius: 12px;
+    background: var(--nx-color-superficie);
+}
+
+.kisqali-closing-title {
+    margin: 0 0 12px;
+    color: var(--nx-color-texto);
+    font-size: 0.95rem;
+    font-weight: 800;
+}
+
+.kisqali-bars {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.kisqali-bar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.kisqali-bar-label {
+    flex: 0 0 170px;
+    color: var(--nx-color-texto);
+    font-size: 0.85rem;
+    font-weight: 700;
+}
+
+.kisqali-bar-track {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 18px;
+    border-radius: 999px;
+    background: var(--nx-color-superficie-suave);
+    border: 1px solid var(--nx-color-borde);
+    overflow: hidden;
+}
+
+.kisqali-bar-fill {
+    display: block;
+    height: 100%;
+    border-radius: 999px;
+}
+
+.kisqali-bar-fill--dose_600 { background: var(--nx-color-texto); }
+.kisqali-bar-fill--dose_400 { background: var(--nx-color-info); }
+.kisqali-bar-fill--dose_200 { background: var(--nx-color-modulo-texto); }
+.kisqali-bar-fill--otra_desconocida { background: var(--nx-color-tenue); }
+
+.kisqali-bar-value {
+    flex: 0 0 44px;
+    text-align: right;
+    color: var(--nx-color-texto);
+    font-size: 1.05rem;
+    font-weight: 800;
+}
+
+.kisqali-closing-note {
+    margin: 12px 0 0;
+    color: var(--nx-color-texto-suave);
+    font-size: 0.82rem;
+    line-height: 1.5;
+}
+
+.kisqali-secondary {
+    margin: 12px 0 0;
+    padding: 10px 14px;
+    border-radius: 10px;
+    background: var(--nx-color-modulo-suave);
+    border: 1px solid var(--nx-color-ok-borde);
+    color: var(--nx-color-modulo-texto);
+    font-size: 0.88rem;
+    line-height: 1.5;
+}
+
+.kisqali-secondary-value {
+    font-weight: 800;
+}
+
+.kisqali-secondary-support {
+    color: var(--nx-color-texto-suave);
+}
+
+.kisqali-detail-toggle {
+    margin: 14px 0 0;
+}
+
+.kisqali-detail-toggle:focus-visible,
+.kisqali-ciclos-toggle:focus-visible {
+    outline: 3px solid var(--nx-color-info);
+    outline-offset: 2px;
+}
+
+#kisqali-detail-panel {
+    margin-top: 12px;
+}
+
+#kisqali-detail-panel[hidden] {
+    display: none !important;
+}
+
+/* La tabla de seis columnas desplaza DENTRO de su contenedor. */
+
+.kisqali-patient-cell {
+    white-space: nowrap;
+}
+
+.kisqali-patient-id {
+    font-weight: 800;
+    margin-right: 10px;
+}
+
+@media (max-width: 640px) {
+    .kisqali-hero-grid {
+        grid-template-columns: 1fr;
+    }
+    .kisqali-bar {
+        flex-wrap: wrap;
+        gap: 6px 12px;
+    }
+    .kisqali-bar-label {
+        flex: 1 1 100%;
+    }
+    .kisqali-bar-track {
+        flex: 1 1 auto;
+    }
+}
+
+@media (max-width: 768px) {
+    #kisqali-patients-table .kisqali-ciclos-toggle {
+        width: auto;
+    }
+}
+
+/* T3 #596 — Cosentyx composición ejecutiva (page-local, sin rediseño
+ * global): misma jerarquía editorial que el T2 de Kisqali con contenido
+ * clínico distinto (sin barras de dosis). Seis categorías desde el modelo,
+ * tarjeta única separada y enfatizada con nota explicativa, botón real
+ * «Ver detalle» colapsado por defecto y tabla de seis columnas exactas que
+ * desplaza DENTRO de su contenedor, nunca la página. El régimen del hecho
+ * y el motivo registrado viven como sublíneas dentro de su columna: no hay
+ * séptima columna. */
+.informes-kpi--total {
+    border-top: 4px solid var(--nx-color-info);
+    box-shadow: 0 8px 20px color-mix(in srgb, var(--nx-color-info) 10%, transparent);
+}
+
+.cosentyx-unique-note {
+    margin-top: 6px;
+    color: var(--nx-color-info);
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.5;
+}
+
+.cosentyx-detail-toggle {
+    margin: 4px 0 0;
+}
+
+.cosentyx-detail-toggle:focus-visible,
+#informes-detail-toggle:focus-visible {
+    outline: 3px solid var(--nx-color-info);
+    outline-offset: 2px;
+}
+
+/* Nexus #669 (C092 visual correction): la pista de desplazamiento precede
+ * a la tabla en el orden visual aunque en el marcado vaya después, de modo
+ * que se ve al aparecer la tabla que desborda y no tras sus once filas. El
+ * marcado no cambia: solo se reordena con flexbox. */
+#informes-detail-panel {
+    margin-top: 12px;
+    display: flex;
+    flex-direction: column;
+}
+
+#informes-detail-panel[hidden] {
+    display: none !important;
+}
+
+/* La tabla de seis columnas desplaza DENTRO de su contenedor. */
+
+/* Gate 4 correction P2-VISUAL-02: los encabezados de la tabla de seis
+ * columnas envuelven (sin truncar ni abreviar el significado) y las dos
+ * columnas de mayor contenido reservan un ancho mínimo, de modo que en
+ * escritorio la última columna «Estado actual» con su «Motivo registrado»
+ * queda legible dentro del contenedor sin desplazamiento horizontal. Se
+ * conservan exactamente las seis columnas: no se añade ni se mueve ninguna. */
+#informes-detail-table th {
+    white-space: normal;
+}
+
+#informes-detail-table .informes-event-cell,
+#informes-detail-table .informes-status-cell {
+    min-width: 170px;
+}
+
+.informes-event-cell .informes-case-type {
+    font-weight: 700;
+    color: var(--nx-color-texto);
+}
+
+.informes-regime-note {
+    display: block;
+    margin-top: 4px;
+    color: var(--nx-color-texto-suave);
+    font-size: 0.78rem;
+    font-weight: 600;
+}
+
+.informes-status-cell .informes-status-value {
+    font-weight: 800;
+    color: var(--nx-color-texto);
+}
+
+.informes-reason-note {
+    display: block;
+    margin-top: 4px;
+    color: var(--nx-color-texto-suave);
+    font-size: 0.78rem;
+    font-weight: 600;
+}
+
+/* Gate 4 correction P2-VISUAL-02: pista de desplazamiento interno de la
+ * tabla de seis columnas. No interactiva (no es botón ni acción) y solo
+ * visible en los anchos donde la tabla excede su contenedor; en escritorio,
+ * donde la tabla cabe, no se muestra ninguna advertencia.
+ * Nexus #669: se coloca antes de la tabla (order -1) y conserva un margen
+ * inferior que la separa del encabezado de la tabla. */
+.informes-detail-scroll-hint {
+    display: none;
+    order: -1;
+    margin: 0 2px 8px;
+    color: var(--nx-color-texto-suave);
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+/* Nexus #669: la tabla de seis columnas mide 782 px dentro de su contenedor.
+ * La pista solo aparece donde el desbordamiento interno es significativo
+ * (> 2 px): hasta 893 px de viewport (incluye el móvil ya cubierto) y en la
+ * franja 1025–1173 px, donde el layout de escritorio con barra lateral
+ * estrecha el área útil. Entre 894 y 1024 px y desde 1174 px la tabla cabe
+ * completa o solo desliza 1–2 px: sin pista engañosa. */
+@media (max-width: 893px) {
+    .informes-detail-scroll-hint {
+        display: block;
+    }
+}
+
+@media (min-width: 1025px) and (max-width: 1173px) {
+    .informes-detail-scroll-hint {
+        display: block;
+    }
+}
+}

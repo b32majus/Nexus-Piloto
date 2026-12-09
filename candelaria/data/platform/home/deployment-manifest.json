@@ -1,0 +1,45 @@
+{
+  "manifestVersion": "1",
+  "deploymentId": "can-pilot-01",
+  "siteId": "CAN",
+  "display": {
+    "productName": "NEXus",
+    "siteName": "Hospital Universitario Nuestra Señora de Candelaria"
+  },
+  "persistenceMode": "session-only",
+  "modules": [
+    {
+      "moduleId": "farmacia",
+      "label": "Farmacia Hospitalaria",
+      "entryPath": "farmacia_index.html",
+      "enabled": true,
+      "qualificationState": "QUALIFIED_FOR_SITE",
+      "available": true,
+      "platformCapabilities": [
+        "static-delivery",
+        "session-scoped-state",
+        "offline-capable"
+      ]
+    },
+    {
+      "moduleId": "reuma",
+      "label": "Hub Clínico Reuma",
+      "entryPath": "reuma_index.html",
+      "enabled": true,
+      "qualificationState": "QUALIFIED_FOR_SITE",
+      "available": true,
+      "platformCapabilities": [
+        "static-delivery",
+        "session-scoped-state",
+        "offline-capable"
+      ]
+    }
+  ],
+  "provenance": {
+    "registryVersion": "1",
+    "profileVersion": "1",
+    "registrySha256": "7d2531e33d9e47fac1a07d11fd81609a5ae8986bf359b74e1a819b7ea86726e5",
+    "profileSha256": "55de854f725beb8dc9dc61ef773a0e0436e66070065f74272339ea45b3457b8c",
+    "generator": "tools/deployment_manifest_build.mjs v1"
+  }
+}

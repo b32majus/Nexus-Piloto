@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://cima.aemps.es; object-src 'none'; base-uri 'self'; form-action 'self'">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ReumaNEXus · Reumatología</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="preload" href="vendor/inter/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="vendor/fontawesome/webfonts/fa-solid-900.woff2" as="font" type="font/woff2" crossorigin>
+    <style>@layer nx.vendor, nx.tokens, nx.base, nx.piezas, modulo; @import url("vendor/fontawesome/css/all.min.css?v=6.0.0-beta3") layer(nx.vendor);</style>
+    <link rel="stylesheet" href="css/nexus_tokens.css?v=20261125-ayuda">
+    <link rel="stylesheet" href="css/nexus_base.css?v=20261122-t7f">
+    <link rel="stylesheet" href="css/nexus_piezas.css?v=20261206-bp">
+    <link rel="modulepreload" href="modules/nexus/piezas/nx-shell.js">
+    <link rel="modulepreload" href="modules/nexus/menus.js">
+    <link rel="modulepreload" href="modules/nexus/version.js">
+    <link rel="modulepreload" href="modules/nexus/avisos.js">
+    <link rel="modulepreload" href="modules/nexus/piezas/nx-aviso.js">
+    <link rel="stylesheet" href="style.css?v=20261206-bp">
+    <!-- Cargar SheetJS para manejo de Excel -->
+
+    <!-- MÓDULOS HUBTOOLS - ORDEN CRÍTICO: hubTools.js PRIMERO -->
+
+    <!-- Scripts globales -->
+</head>
+<body>
+
+    <!-- Pantalla de acceso (H-21, Sil 21-11): carga de la base y elección de profesional; sin barra. -->
+    <div class="session-gate hidden" id="sessionGate">
+        <section class="nx-tarjeta session-gate__card" aria-labelledby="gateTitulo">
+            <header class="nx-cabecera">
+                <p class="nx-cabecera__ruta">ReumaNEXus · Hospital Universitario Nuestra Señora de Candelaria</p>
+                <h2 class="nx-cabecera__titulo" id="gateTitulo">Hub Clínico de Reumatología</h2>
+            </header>
+
+            <div class="nx-tarjeta__cuerpo">
+                <div class="session-gate__step" id="gateStepLoad">
+                    <p class="nx-campo__ayuda">Cargue la base de datos para comenzar.</p>
+                    <input type="file" id="gateExcelInput" accept=".xlsx" hidden>
+                    <button type="button" class="nx-boton nx-boton--principal" id="gateLoadBtn">
+                        <i class="fas fa-database" aria-hidden="true"></i>
+                        Cargar Base de Datos (.xlsx)
+                    </button>
+                    <p id="gateLoadError" class="nx-campo__error hidden" role="alert"></p>
+                </div>
+
+                <div class="session-gate__step nx-campo hidden" id="gateStepSelect">
+                    <label class="nx-campo__etiqueta" for="gateProfessionalSelect">Seleccione su perfil profesional</label>
+                    <select id="gateProfessionalSelect" class="nx-campo__control">
+                        <option value="" disabled selected>Seleccionar profesional...</option>
+                    </select>
+                    <button type="button" class="nx-boton nx-boton--principal" id="gateConfirmBtn" disabled>
+                        <i class="fas fa-check" aria-hidden="true"></i>
+                        Acceder al Hub
+                    </button>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <div class="nx-marco">
+<nx-shell modulo="reuma" raiz="" pagina="reuma_index.html">
+<p class="nx-profesional"><i class="fas fa-user-circle" aria-hidden="true"></i> <span id="currentProfessional"></span></p>
+<div class="nx-buscador" role="search">
+<div class="nx-campo">
+<label class="nx-campo__etiqueta" for="patientSearch">Buscar paciente</label>
+<input class="nx-campo__control" type="text" id="patientSearch" placeholder="Buscar paciente por CIP..." autocomplete="off">
+</div>
+<button type="button" class="nx-boton nx-boton--secundario nx-boton--icono hidden" id="clearPatientSearch" aria-label="Limpiar búsqueda"><i class="fas fa-times-circle" aria-hidden="true"></i></button>
+</div>
+<div class="db-status-indicator db-status-indicator--empty" id="dbStatusIndicator" role="status" title="Clic para cargar/recargar BD">
+                <i class="fas fa-database db-status-indicator__icon" id="dbStatusIcon"></i>
+                <div class="db-status-indicator__text">
+                    <span class="db-status-indicator__label" id="dbStatusLabel">BD no cargada</span>
+                    <span class="db-status-indicator__time" id="dbStatusTime"></span>
+                </div>
+            </div>
+</nx-shell>
+<script type="module" async src="modules/nexus/piezas/nx-shell.js"></script>
+
+        <main class="nx-marco__contenido">
+            <section id="dashboardContent" class="dashboard-content">
+                <header class="home-hero">
+                    <div class="home-hero__content">
+                        <p class="home-hero__eyebrow">Centro de control clínico</p>
+                        <p class="home-hero__hospital">Hospital Universitario Nuestra Señora de Candelaria</p>
+                        <h1 class="main-title">HUB Clínico de <span class="highlight">Reumatología</span></h1>
+                    </div>
+                </header>
+
+                <div class="home-info-banner" role="note">
+                    <i class="fas fa-circle-info home-info-banner__icon" aria-hidden="true"></i>
+                    <p class="home-info-banner__text">Carga la base de datos, localiza al paciente y entra en la consulta con el flujo que corresponda: primera visita, seguimiento o revisión global del servicio.</p>
+                </div>
+
+                <div class="home-grid">
+                    <article class="home-card home-card--workspace">
+                        <div class="home-card__header">
+                            <div>
+                                <p class="home-card__eyebrow">Espacio de trabajo</p>
+                                <h3 class="home-card__title"><i class="fas fa-database"></i> Carga y búsqueda clínica</h3>
+                            </div>
+                        </div>
+
+                        <div class="csv-section">
+                            <input type="file" id="excelFileInput" accept=".xlsx" hidden>
+                            <button id="csvBtn" class="csv-button" type="button">
+                                <i class="fas fa-database" aria-hidden="true"></i>
+                                Cargar Base de Datos (.xlsx)
+                            </button>
+                            <div id="csvMessage" class="csv-message" role="status"></div>
+                            <div id="csvError" class="csv-error" role="alert"></div>
+                        </div>
+
+                        <div class="inputs-section">
+                            <div class="input-group">
+                                <label class="input-label" for="patientId">CIP</label>
+                                <div class="input-wrapper">
+                                    <input type="text" id="patientId" class="horizontal-input" placeholder="Buscar por CIP..." autocomplete="off">
+                                    <i class="fas fa-search input-icon" aria-hidden="true"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </article>
+
+                    <article class="home-card home-card--actions">
+                        <div class="home-card__header">
+                            <div>
+                                <p class="home-card__eyebrow">Acceso rápido</p>
+                                <h3 class="home-card__title"><i class="fas fa-compass"></i> Rutas principales</h3>
+                            </div>
+                        </div>
+
+                        <div class="action-buttons">
+                            <button class="action-btn turquoise-btn" id="btnNuevaVisita" data-nav-target="primera_visita.html"><i class="fas fa-plus" aria-hidden="true"></i><span>Nueva Visita</span></button>
+                            <button class="action-btn green-btn" id="btnSeguimiento" data-nav-target="seguimiento.html"><i class="fas fa-clipboard-list" aria-hidden="true"></i><span>Visita de Seguimiento</span></button>
+                            <button class="action-btn purple-btn" id="btnDashboardServicio" data-nav-target="estadisticas.html"><i class="fas fa-chart-pie" aria-hidden="true"></i><span>Cuadro de Mando Servicio</span></button>
+                        </div>
+                    </article>
+                </div>
+
+            </section>
+            <section id="searchResults" class="search-results hidden" aria-live="polite">
+                <header class="results-header">
+                    <div>
+                        <h2 id="searchResultsTitle" class="results-title">Resultados de Búsqueda</h2>
+                        <p id="searchResultsSubtitle" class="results-subtitle"></p>
+                    </div>
+
+                </header>
+                <div id="resultsContent" class="results-content"></div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Scripts al final: en <head> bloqueaban el pintado de toda la página (~1 s más que Farmacia, Sil 21-11). -->
+    <script src="modules/cargadorExcel.js?v=20261125-xl" defer></script>
+    <script src="modules/hubTools.js?v=20261125-xl" defer></script>
+    <script src="modules/utils.js?v=20261124-col" defer></script>
+    <script src="modules/reumaCurrentPatient.js?v=20261125-f5" defer></script>
+    <script src="modules/customSelect.js?v=20261125-xl" defer></script>
+    <script src="modules/fieldNormalizer.js?v=20261205-edadbasfi" defer></script>
+    <script src="modules/mockPatients.js?v=20260306l" defer></script>
+    <script src="modules/scoreCalculators.js?v=20261205-cero" defer></script>
+    <script src="modules/homunculus.js?v=20260306l" defer></script>
+    <script src="modules/profesionalesPrueba.js?v=20261209-pro" defer></script>
+    <script src="modules/dataManager.js?v=20261209-pro" defer></script>
+    <script src="scripts/farmacia_codigos_patologia.js?v=20261205-cie10" defer></script>
+    <script src="modules/exportManager.js?v=20261207-cm" defer></script>
+    <script src="modules/buscadorPacientes.js?v=20261206-bp" defer></script>
+    <script src="script.js?v=20261206-bp" defer></script>
+</body>
+</html>

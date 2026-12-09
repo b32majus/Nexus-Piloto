@@ -80,6 +80,9 @@ let currentPathology = ''; // Patología activa actual
 let asasInitialized = false; // Control de inicialización ASAS
 let casparInitialized = false; // Control de inicialización CASPAR
 let acrEularInitialized = false; // Control de inicialización ACR/EULAR
+// Issue #1063 (Sil 07-12): la consulta monográfica solo se marca sola al
+// ENTRAR en EspA/APs; dentro de EspA/APs se respeta lo que elija el profesional.
+let consultaMonograficaAplicaba = false;
 
 // =====================================
 // FUNCIÓN DE ADAPTACIÓN DEL FORMULARIO (CORREGIDA)
@@ -97,8 +100,40 @@ function actualizarCodigoCie10(diagnostico) {
         : '';
 }
 
+// Código de la consulta si la casilla se ve y está marcada; si no, ''.
+function leerCodigoConsulta() {
+    const cfg = typeof window !== 'undefined' && window.NexusCentro ? window.NexusCentro.consultaMonografica : null;
+    const campo = document.getElementById('consultaMonograficaCampo');
+    const casilla = document.getElementById('consultaMonografica');
+    if (!cfg || !cfg.codigo || !campo || !casilla || campo.hidden || !casilla.checked) return '';
+    return String(cfg.codigo);
+}
+
+// Issue #1063 (Sil 07-12): casilla «Consulta monográfica» bajo el diagnóstico
+// primario. Solo existe si el centro tiene código configurado (centroConfig.js)
+// y el diagnóstico es EspA o APs; en el resto de patologías no se ve.
+function actualizarConsultaMonografica(diagnostico) {
+    const cfg = typeof window !== 'undefined' && window.NexusCentro ? window.NexusCentro.consultaMonografica : null;
+    const codigo = cfg && cfg.codigo ? String(cfg.codigo) : '';
+    const campo = document.getElementById('consultaMonograficaCampo');
+    const casilla = document.getElementById('consultaMonografica');
+    if (!campo || !casilla) return;
+    const dx = String(diagnostico || '').toLowerCase();
+    const aplica = !!codigo && (dx === 'espa' || dx === 'aps');
+    const texto = document.getElementById('consultaMonograficaTexto');
+    if (texto) {
+        texto.textContent = codigo ? 'Consulta monográfica (' + codigo + ')' : 'Consulta monográfica';
+    }
+    campo.hidden = !aplica;
+    if (aplica && !consultaMonograficaAplicaba) {
+        casilla.checked = true;
+    }
+    consultaMonograficaAplicaba = aplica;
+}
+
 function adaptarFormulario(diagnostico) {
     actualizarCodigoCie10(diagnostico);
+    actualizarConsultaMonografica(diagnostico);
     currentPathology = diagnostico;
 
     // Ocultar todos los elementos específicos primero
@@ -805,7 +840,7 @@ function collectTreatmentEntries(primarySelectId, primaryDoseId, extrasContainer
     const entries = [];
     const withPauta = typeof primaryPautaId === 'string' && primaryPautaId.length > 0;
 
-    const addEntry = (farmaco, dosis, pauta, pautaOtro) => {
+    const addEntry = (farmaco, dosis, pauta, pautaOtro, via, induccion, withInduccion) => {
         const drug = (farmaco || '').trim();
         if (!drug || drug.toLowerCase() === 'no') return;
         const entry = {
@@ -815,6 +850,10 @@ function collectTreatmentEntries(primarySelectId, primaryDoseId, extrasContainer
         if (withPauta) {
             entry.pauta = pauta || '';
             entry.pautaOtro = pauta === 'OTRO' ? (pautaOtro || '').trim() : '';
+            // Vía (issue #1069) en las líneas con pauta; la inducción solo en
+            // las que tienen el control (biológicos): vacía = no consta.
+            entry.via = via || '';
+            if (withInduccion) entry.induccion = induccion || '';
         }
         entries.push(entry);
     };
@@ -823,7 +862,12 @@ function collectTreatmentEntries(primarySelectId, primaryDoseId, extrasContainer
     const primaryDose = document.getElementById(primaryDoseId);
     const primaryPauta = withPauta ? document.getElementById(primaryPautaId) : null;
     const primaryPautaOtro = withPauta ? document.getElementById(primaryPautaId + 'Otro') : null;
-    addEntry(primarySelect?.value, primaryDose?.value, primaryPauta?.value, primaryPautaOtro?.value);
+    const primaryVia = withPauta ? document.getElementById(primaryPautaId.replace(/Pauta$/, 'Via')) : null;
+    const primaryInduccion = withPauta ? document.getElementById(primaryPautaId.replace(/Pauta$/, 'Induccion')) : null;
+    addEntry(
+        primarySelect?.value, primaryDose?.value, primaryPauta?.value, primaryPautaOtro?.value,
+        primaryVia?.value, primaryInduccion?.value, !!primaryInduccion
+    );
 
     const container = extrasContainerId ? document.getElementById(extrasContainerId) : null;
     if (container) {
@@ -832,7 +876,12 @@ function collectTreatmentEntries(primarySelectId, primaryDoseId, extrasContainer
             const dose = line.querySelector('.treatment-dose-input, .treatment-dose-input-improved');
             const pautaSelect = withPauta ? line.querySelector('select.treatment-pauta-select') : null;
             const pautaOtroInput = withPauta ? line.querySelector('.treatment-pauta-otro') : null;
-            addEntry(select?.value, dose?.value, pautaSelect?.value, pautaOtroInput?.value);
+            const viaSelect = withPauta ? line.querySelector('select.treatment-via-select') : null;
+            const induccionSelect = withPauta ? line.querySelector('select.treatment-induccion-select') : null;
+            addEntry(
+                select?.value, dose?.value, pautaSelect?.value, pautaOtroInput?.value,
+                viaSelect?.value, induccionSelect?.value, !!induccionSelect
+            );
         });
     }
 
@@ -929,6 +978,16 @@ function wirePautaControls(root) {
 
 function syncPautaStateForLine(container, inactive) {
     if (!container) return;
+    // #1069: vía e inducción acompañan a la pauta — sin fármaco quedan
+    // vacías y deshabilitadas; con fármaco, habilitadas y sin inferir nada.
+    container.querySelectorAll('.treatment-via-select, .treatment-induccion-select').forEach(select => {
+        if (inactive) {
+            select.value = '';
+            select.disabled = true;
+        } else {
+            select.disabled = false;
+        }
+    });
     const pautaSelect = container.querySelector('.treatment-pauta-select');
     if (!pautaSelect) return;
     if (inactive) {
@@ -1089,9 +1148,27 @@ function createTreatmentLine(type, options, improved = false, category = '') {
     input.placeholder = withPauta ? 'Dosis' : 'Dosis / frecuencia';
     input.disabled = true;
 
+    let viaSelect = null;
     let pautaSelect = null;
     let pautaOtroInput = null;
+    let induccionSelect = null;
     if (withPauta) {
+        // Vía (issue #1069): las mismas opciones que en Primera visita y
+        // Seguimiento; sin fármaco queda deshabilitada y vacía. La vía nunca
+        // se infiere: al elegir presentación solo se PROPONE (si la AEMPS da
+        // una única vía) y el médico la puede cambiar.
+        viaSelect = document.createElement('select');
+        viaSelect.classList.add('treatment-via-select');
+        viaSelect.setAttribute('data-no-custom-select', 'true');
+        viaSelect.setAttribute('aria-label', 'Vía');
+        viaSelect.disabled = true;
+        ['', 'SC', 'IV', 'Oral', 'IM', 'Otra'].forEach(valor => {
+            const option = document.createElement('option');
+            option.value = valor;
+            option.textContent = valor || 'Vía';
+            viaSelect.appendChild(option);
+        });
+
         pautaSelect = document.createElement('select');
         pautaSelect.classList.add('treatment-pauta-select');
         pautaSelect.setAttribute('data-no-custom-select', 'true');
@@ -1103,6 +1180,22 @@ function createTreatmentLine(type, options, improved = false, category = '') {
         pautaOtroInput.classList.add('treatment-pauta-otro');
         pautaOtroInput.placeholder = 'Otra pauta';
         pautaOtroInput.hidden = true;
+
+        // «¿Con inducción?» solo en biológicos (issue #1069): sin rellenar =
+        // no consta; nunca se marca «No» por defecto.
+        if (type === 'plan-biologico' || type === 'cambio-biologico') {
+            induccionSelect = document.createElement('select');
+            induccionSelect.classList.add('treatment-induccion-select');
+            induccionSelect.setAttribute('data-no-custom-select', 'true');
+            induccionSelect.setAttribute('aria-label', '¿Con inducción?');
+            induccionSelect.disabled = true;
+            [['', '¿Con inducción?'], ['SI', 'Sí'], ['NO', 'No']].forEach(par => {
+                const option = document.createElement('option');
+                option.value = par[0];
+                option.textContent = par[1];
+                induccionSelect.appendChild(option);
+            });
+        }
     }
 
     const removeBtn = document.createElement('button');
@@ -1119,10 +1212,12 @@ function createTreatmentLine(type, options, improved = false, category = '') {
     controls.classList.add(improved ? 'treatment-controls-improved' : 'treatment-controls');
     controls.appendChild(select);
     controls.appendChild(input);
+    if (viaSelect) controls.appendChild(viaSelect);
     if (pautaSelect) {
         controls.appendChild(pautaSelect);
         controls.appendChild(pautaOtroInput);
     }
+    if (induccionSelect) controls.appendChild(induccionSelect);
     controls.appendChild(removeBtn);
 
     line.appendChild(controls);
@@ -1490,6 +1585,7 @@ function recopilarDatosFormulario() {
 
     const diagnosticoPrimario = document.getElementById('diagnosticoPrimario').value;
     const diagnosticoSecundario = document.getElementById('diagnosticoSecundario').value;
+    const codigoConsulta = leerCodigoConsulta();
 
     const hlaB27Btn = document.querySelector('.hla-btn.active:not(.fr-btn):not(.apcc-btn)');
     const hlaB27 = hlaB27Btn ? hlaB27Btn.dataset.value : 'no-analizado';
@@ -1926,7 +2022,7 @@ function recopilarDatosFormulario() {
 
     const datosCompletos = {
         idPaciente, nombrePaciente, fechaVisita, sexoPaciente, fechaNacimiento, tipoVisita, profesional,
-        diagnosticoPrimario, diagnosticoSecundario,
+        diagnosticoPrimario, diagnosticoSecundario, codigoConsulta,
         hlaB27: normalizarEstado(hlaB27),
         fr: normalizarEstado(fr),
         apcc: normalizarEstado(apcc),
@@ -2195,6 +2291,7 @@ function recopilarDatosFormularioSeguimiento() {
 
     const diagnosticoPrimario = getValue('diagnosticoPrimario');
     const diagnosticoSecundario = getValue('diagnosticoSecundario');
+    const codigoConsulta = leerCodigoConsulta();
 
     const hlaB27 = normalizarEstado(document.querySelector('.hla-btn.active:not(.fr-btn):not(.apcc-btn)')?.dataset?.value || 'no-analizado');
     const fr = normalizarEstado(document.querySelector('.fr-btn.active')?.dataset?.value || 'no-analizado');
@@ -2498,7 +2595,7 @@ function recopilarDatosFormularioSeguimiento() {
         // T22-02: explicit preexisting-treatment baseline (optional; verbatim
         // typed values or '').
         tratamientoActual, fechaInicioTratamiento,
-        diagnosticoPrimario, diagnosticoSecundario,
+        diagnosticoPrimario, diagnosticoSecundario, codigoConsulta,
         hlaB27, fr, apcc, ana,
         peso, talla, imc, ta,
         nad, nat, dactilitis,
@@ -3482,6 +3579,10 @@ if (typeof HubTools !== 'undefined' && HubTools.form) {
     HubTools.form.initScoreWiring = initScoreWiring;
 
     debugLog('✅ Módulo formController cargado');
+
+    // Issue #1063: con código de centro, la etiqueta ya lleva el código aunque
+    // todavía no se haya elegido diagnóstico (la casilla sigue oculta).
+    actualizarConsultaMonografica(document.getElementById('diagnosticoPrimario')?.value || '');
 } else {
     console.error('❌ Error: HubTools namespace no encontrado. Asegúrate de cargar hubTools.js primero.');
 }

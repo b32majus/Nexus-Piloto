@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://cima.aemps.es; object-src 'none'; base-uri 'self'; form-action 'self'">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel del Paciente - Hub Clínico Reumatológico</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="preload" href="vendor/inter/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="vendor/fontawesome/webfonts/fa-solid-900.woff2" as="font" type="font/woff2" crossorigin>
+    <style>@layer nx.vendor, nx.tokens, nx.base, nx.piezas, modulo; @import url("vendor/fontawesome/css/all.min.css?v=6.0.0-beta3") layer(nx.vendor);</style>
+    <link rel="stylesheet" href="css/nexus_tokens.css?v=20261125-ayuda">
+    <link rel="stylesheet" href="css/nexus_base.css?v=20261122-t7f">
+    <link rel="stylesheet" href="css/nexus_piezas.css?v=20261206-bp">
+    <link rel="modulepreload" href="modules/nexus/piezas/nx-shell.js">
+    <link rel="modulepreload" href="modules/nexus/menus.js">
+    <link rel="modulepreload" href="modules/nexus/version.js">
+    <link rel="modulepreload" href="modules/nexus/avisos.js">
+    <link rel="modulepreload" href="modules/nexus/piezas/nx-aviso.js">
+    <link rel="stylesheet" href="style.css?v=20261206-bp">
+    <link rel="stylesheet" href="style_dashboard.css?v=20261124-col">
+</head>
+<body class="nx-pagina">
+
+    <div class="nx-marco">
+        <!-- SIDEBAR (Reutilizable) -->
+<nx-shell modulo="reuma" raiz="" pagina="dashboard_paciente.html">
+<p class="nx-profesional"><i class="fas fa-user-circle" aria-hidden="true"></i> <span id="currentProfessional"></span></p>
+<div class="nx-buscador" role="search">
+<div class="nx-campo">
+<label class="nx-campo__etiqueta" for="patientSearch">Buscar paciente</label>
+<input class="nx-campo__control" type="text" id="patientSearch" placeholder="Buscar paciente por ID..." autocomplete="off">
+</div>
+<button type="button" class="nx-boton nx-boton--secundario nx-boton--icono hidden" id="clearPatientSearch" aria-label="Limpiar búsqueda"><i class="fas fa-times-circle" aria-hidden="true"></i></button>
+</div>
+<div class="db-status-indicator db-status-indicator--empty" id="dbStatusIndicator" role="status" title="Clic para cargar/recargar BD">
+                <i class="fas fa-database db-status-indicator__icon" id="dbStatusIcon"></i>
+                <div class="db-status-indicator__text">
+                    <span class="db-status-indicator__label" id="dbStatusLabel">BD no cargada</span>
+                    <span class="db-status-indicator__time" id="dbStatusTime"></span>
+                </div>
+            </div>
+</nx-shell>
+<script type="module" async src="modules/nexus/piezas/nx-shell.js"></script>
+
+        <!-- MAIN CONTENT -->
+        <main class="nx-marco__contenido dashboard-paciente">
+            <!-- Empty State (cuando no hay paciente seleccionado) -->
+            <div class="empty-state hidden" id="emptyState">
+                <i class="fas fa-user-injured"></i>
+                <h2 id="emptyStateTitle">Sin datos disponibles</h2>
+                <p id="emptyStateSubtitle">Busca un paciente para cargar su cuadro de mando.</p>
+            </div>
+
+            <!-- Dashboard Content (se muestra cuando hay paciente) -->
+            <div id="dashboardContent">
+                <!-- Header Premium del Paciente -->
+                <header class="nx-cabecera" id="patientHeaderCard">
+                    <div>
+                        <p class="nx-cabecera__ruta">Reumatología · Paciente</p>
+                        <h1 class="nx-cabecera__titulo" id="patientName">Nombre del Paciente</h1>
+                        <p class="nx-cabecera__texto"><span id="patientDiagnosis">---</span> · Última visita: <span id="patientLastVisit">---</span> · <span id="patientAge">---</span> años · <span id="patientGender">---</span></p>
+                        <div class="patient-prebiologic-badge" id="prebiologicBadgeContainer" style="display:none;"></div>
+                    </div>
+                    <p class="nx-cabecera__estado"><span class="nx-etiqueta" id="patientIdBadge">---</span> <span class="nx-etiqueta" id="patientStatusBadge"><span id="patientStatusText">---</span></span></p>
+                </header>
+                <div class="nx-acciones">
+                    <a href="#" id="btnSeguimiento" class="nx-boton nx-boton--principal">Registrar seguimiento</a>
+                    <button type="button" id="btnSolicitudFH" class="nx-boton nx-boton--secundario" title="Generar solicitud a Farmacia Hospitalaria">Solicitud FH</button>
+                </div>
+
+                <!-- KPIs del Paciente -->
+                <div class="patient-kpis" id="patientKpis">
+                    <div class="kpi-card" id="kpiBASDAI">
+                        <div class="kpi-icon"><i class="fas fa-chart-line"></i></div>
+                        <span class="kpi-value" id="kpiBASDAIValue">---</span>
+                        <span class="kpi-label" id="kpiPrimaryMetricLabel">BASDAI</span>
+                        <span class="kpi-status" id="kpiBASDAIStatus">---</span>
+                        <span class="kpi-threshold" id="kpiBASDAIThreshold"></span>
+                    </div>
+                    <div class="kpi-card" id="kpiASDAS">
+                        <div class="kpi-icon"><i class="fas fa-fire"></i></div>
+                        <span class="kpi-value" id="kpiASDASValue">---</span>
+                        <span class="kpi-label" id="kpiSecondaryMetricLabel">ASDAS</span>
+                        <span class="kpi-status" id="kpiASDASStatus">---</span>
+                        <span class="kpi-threshold" id="kpiASDASThreshold"></span>
+                    </div>
+                    <div class="kpi-card" id="kpiPCR">
+                        <div class="kpi-icon"><i class="fas fa-vial"></i></div>
+                        <span class="kpi-value" id="kpiPCRValue">---</span>
+                        <span class="kpi-label">PCR (mg/L)</span>
+                        <span class="kpi-status" id="kpiPCRStatus">---</span>
+                        <span class="kpi-threshold" id="kpiPCRThreshold"></span>
+                    </div>
+                    <div class="kpi-card kpi-card--biologic" id="kpiTratamiento">
+                        <div class="kpi-icon"><i class="fas fa-pills"></i></div>
+                        <span class="kpi-value kpi-value-small" id="kpiTratamientoValue">---</span>
+                        <span class="kpi-label">Tratamiento</span>
+                        <span class="kpi-status" id="kpiTratamientoStatus">---</span>
+                    </div>
+                    <div class="kpi-card" id="kpiVisitas">
+                        <div class="kpi-icon"><i class="fas fa-calendar-check"></i></div>
+                        <span class="kpi-value" id="kpiVisitasValue">---</span>
+                        <span class="kpi-label">Visitas</span>
+                        <span class="kpi-status" id="kpiVisitasStatus">---</span>
+                    </div>
+                </div>
+
+                <!-- Grid de Tarjetas -->
+                <div class="dashboard-grid" id="dashboardGrid">
+                    <!-- Tarjeta 1: Datos Generales del Paciente -->
+                    <div class="nx-tarjeta dashboard-card--clinical">
+                        <header class="nx-tarjeta__cabecera"><h2 class="nx-tarjeta__titulo">Datos Generales</h2></header>
+                        <div class="nx-tarjeta__cuerpo card-content">
+                            <ul>
+                                <li><strong>ID:</strong> <span id="patientGeneralId">---</span></li>
+                                <li><strong>Nombre:</strong> <span id="patientGeneralName">---</span></li>
+                                <li><strong>Sexo:</strong> <span id="patientGeneralGender">---</span></li>
+                                <li><strong>Edad:</strong> <span id="patientGeneralAge">---</span></li>
+                                <li><strong>Diagnóstico:</strong> <span id="patientGeneralDiagnosis">---</span></li>
+                                <li><strong>Años de enfermedad:</strong> <span id="patientDiseaseYears">---</span></li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Tarjeta 2: Biomarcadores Clave -->
+                    <div class="nx-tarjeta dashboard-card--biomarkers">
+                        <header class="nx-tarjeta__cabecera"><h2 class="nx-tarjeta__titulo">Biomarcadores Clave</h2></header>
+                        <div class="nx-tarjeta__cuerpo card-content">
+                            <ul>
+                                <li class="biomarker-item"><i class="fas fa-vial"></i> HLA-B27: <span id="biomarkerHlaB27">---</span></li>
+                                <li class="biomarker-item"><i class="fas fa-vial"></i> FR: <span id="biomarkerFr">---</span></li>
+                                <li class="biomarker-item"><i class="fas fa-vial"></i> aPCC: <span id="biomarkerApcc">---</span></li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Tarjeta 3: Resumen Clínico Rápido -->
+                    <div class="nx-tarjeta dashboard-card--summary">
+                        <header class="nx-tarjeta__cabecera"><h2 class="nx-tarjeta__titulo">Resumen Clínico</h2></header>
+                        <div class="nx-tarjeta__cuerpo card-content">
+                            <p><strong>Comorbilidades:</strong></p>
+                            <ul id="comorbiditiesList">
+                                <li>Sin comorbilidades registradas</li>
+                            </ul>
+                            <p class="tarjeta-separado"><strong>Manifestaciones extraarticulares:</strong></p>
+                            <ul id="extraArticularManifestationsList">
+                                <li>Sin manifestaciones registradas</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Tarjeta 4: Tratamiento Activo -->
+                    <div class="nx-tarjeta dashboard-card--treatment">
+                        <header class="nx-tarjeta__cabecera"><h2 class="nx-tarjeta__titulo">Tratamiento Activo</h2></header>
+                        <div class="nx-tarjeta__cuerpo card-content">
+                            <ul>
+                                <li><strong>Fármaco:</strong> <span id="activeTreatmentName">---</span></li>
+                                <li><strong>Fecha Inicio:</strong> <span id="activeTreatmentStartDate">---</span></li>
+                                <li><strong>Duración:</strong> <span id="activeTreatmentDuration">---</span></li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Tarjeta 5: Historial de Tratamientos -->
+                    <div class="nx-tarjeta dashboard-card--history">
+                        <header class="nx-tarjeta__cabecera"><h2 class="nx-tarjeta__titulo">Historial de Tratamientos</h2></header>
+                        <div class="nx-tarjeta__cuerpo card-content">
+                        <div class="card-content timeline" id="treatmentHistory">
+                            <p class="empty-message">No hay historial de tratamientos previos.</p>
+                        </div>
+                    </div></div>
+
+                    <!-- Tarjeta 6: Eventos Clínicos Clave -->
+                    <div class="nx-tarjeta dashboard-card--events">
+                        <header class="nx-tarjeta__cabecera"><h2 class="nx-tarjeta__titulo">Eventos Clínicos</h2></header>
+                        <div class="nx-tarjeta__cuerpo card-content">
+                        <div class="card-content timeline" id="keyEventsTimeline">
+                            <p class="empty-message">No hay eventos clínicos registrados.</p>
+                        </div>
+                    </div></div>
+
+                    <!-- Tarjeta 7: Evoluci&oacute;n de &Iacute;ndices de Actividad -->
+                    <div class="nx-tarjeta dashboard-card--chart">
+                        <header class="nx-tarjeta__cabecera"><h2 class="nx-tarjeta__titulo">Evoluci&oacute;n de &Iacute;ndices de Actividad</h2></header>
+                        <div class="nx-tarjeta__cuerpo card-content">
+                        <div class="chart-controls">
+                            <label for="selectActivityIndex">&Iacute;ndice:</label>
+                            <select id="selectActivityIndex" class="select-modern">
+                                <option value="basdai">BASDAI</option>
+                                <option value="asdas">ASDAS</option>
+                                <option value="basfi">BASFI</option>
+                                <option value="haq">HAQ</option>
+                                <option value="lei">LEI</option>
+                                <option value="rapid3">RAPID3</option>
+                                <option value="das28Crp">DAS28-CRP</option>
+                                <option value="das28Esr">DAS28-ESR</option>
+                                <option value="cdai">CDAI</option>
+                                <option value="sdai">SDAI</option>
+                                <option value="sledai2k">SLEDAI-2K</option>
+                                <option value="esspri">ESSPRI</option>
+                                <option value="essdai">ESSDAI</option>
+                                <option value="slicc">SLICC/ACR SDI</option>
+                                <option value="prednisona">Prednisona</option>
+                                <option value="pcr">PCR (mg/L)</option>
+                                <option value="vsg">VSG</option>
+                            </select>
+                            <input type="checkbox" id="compareActivityCheckbox">
+                            <label for="compareActivityCheckbox">Comparar con:</label>
+                            <select id="compareActivityIndexSelect" class="select-modern hidden">
+                                <option value="asdas">ASDAS</option>
+                                <option value="basdai">BASDAI</option>
+                                <option value="basfi">BASFI</option>
+                                <option value="haq">HAQ</option>
+                                <option value="lei">LEI</option>
+                                <option value="rapid3">RAPID3</option>
+                                <option value="das28Crp">DAS28-CRP</option>
+                                <option value="das28Esr">DAS28-ESR</option>
+                                <option value="cdai">CDAI</option>
+                                <option value="sdai">SDAI</option>
+                                <option value="sledai2k">SLEDAI-2K</option>
+                                <option value="esspri">ESSPRI</option>
+                                <option value="essdai">ESSDAI</option>
+                                <option value="slicc">SLICC/ACR SDI</option>
+                                <option value="prednisona">Prednisona</option>
+                                <option value="pcr">PCR (mg/L)</option>
+                                <option value="vsg">VSG</option>
+                            </select>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="activityChart"></canvas>
+                        </div>
+                        <p class="empty-chart-message hidden" id="emptyActivityChart">Se necesitan al menos 2 visitas para mostrar la evolución.</p>
+                    </div></div>
+
+                    <!-- Tarjeta 8: Evolución Reporte Paciente (PROs) -->
+                    <div class="nx-tarjeta dashboard-card--chart">
+                        <header class="nx-tarjeta__cabecera"><h2 class="nx-tarjeta__titulo">Evolución PROs (Reportes del Paciente)</h2></header>
+                        <div class="nx-tarjeta__cuerpo card-content">
+                        <div class="chart-controls">
+                            <label for="selectPRO">PRO:</label>
+                            <select id="selectPRO" class="select-modern">
+                                <option value="evaSequedadOral">EVA Sequedad Oral</option>
+                                <option value="evaSequedadOcular">EVA Sequedad Ocular</option>
+                                <option value="evaFatiga">EVA Fatiga</option>
+                                <option value="evaDolor">EVA Dolor</option>
+                                <option value="evaGlobal">EVA Global</option>
+                            </select>
+                            <input type="checkbox" id="comparePROCheckbox">
+                            <label for="comparePROCheckbox">Comparar con:</label>
+                            <select id="comparePROSelect" class="select-modern hidden">
+                                <option value="evaSequedadOral">EVA Sequedad Oral</option>
+                                <option value="evaSequedadOcular">EVA Sequedad Ocular</option>
+                                <option value="evaFatiga">EVA Fatiga</option>
+                                <option value="evaGlobal">EVA Global</option>
+                                <option value="evaDolor">EVA Dolor</option>
+                            </select>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="proChart"></canvas>
+                        </div>
+                        <p class="empty-chart-message hidden" id="emptyPROChart">Se necesitan al menos 2 visitas para mostrar la evolución.</p>
+                    </div></div>
+
+                    <!-- Tarjeta 9: Historial de Visitas (Tabla) -->
+                    <div class="nx-tarjeta visits-table-card">
+                        <div class="table-header nx-tarjeta__cabecera">
+                            <h2 class="nx-tarjeta__titulo">Historial de visitas</h2>
+                            <button class="nx-boton nx-boton--secundario btn-sm" id="exportVisitsBtn">
+                                <i class="fas fa-download"></i> Exportar CSV
+                            </button>
+                        </div>
+                        <div class="table-container">
+                            <table class="nx-tabla" id="visitsTable">
+                                <caption class="nx-solo-lector">Historial de visitas del paciente</caption>
+                                <thead>
+                                    <tr>
+                                        <th data-sort="fecha">Fecha <i class="fas fa-sort"></i></th>
+                                        <th data-sort="basdai" id="visitsTablePrimaryHeader">BASDAI <i class="fas fa-sort"></i></th>
+                                        <th data-sort="asdas" id="visitsTableSecondaryHeader">ASDAS <i class="fas fa-sort"></i></th>
+                                        <th data-sort="evaDolor">EVA Dolor <i class="fas fa-sort"></i></th>
+                                        <th data-sort="pcr">PCR (mg/L) <i class="fas fa-sort"></i></th>
+                                        <th scope="col">Tratamiento</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="visitsTableBody">
+                                    <tr>
+                                        <td colspan="6" class="empty-message">No hay visitas registradas.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="table-pagination" id="visitsPagination">
+                            <span class="pagination-info" id="paginationInfo">Mostrando 0 de 0 visitas</span>
+                            <div class="pagination-controls" id="paginationControls"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- SCRIPTS -->
+    <script src="modules/cargadorExcel.js?v=20261125-xl" defer></script>
+    <script src="vendor/chartjs/chart.umd.min.js?v=4.4.0" defer></script>
+    <script src="vendor/chartjs/chartjs-adapter-date-fns.bundle.min.js?v=3.0.0" defer></script>
+    <script src="vendor/chartjs/chartjs-plugin-annotation.min.js?v=3.0.1" defer></script>
+
+    <script src="modules/hubTools.js?v=20261125-xl" defer></script>
+    <script src="modules/utils.js?v=20261124-col" defer></script>
+    <script src="modules/reumaCurrentPatient.js?v=20261125-f5" defer></script>
+    <script src="modules/customSelect.js?v=20261125-xl" defer></script>
+    <script src="modules/fieldNormalizer.js?v=20261205-edadbasfi" defer></script>
+    <script src="modules/mockPatients.js?v=20260306l" defer></script>
+    <script src="modules/scoreCalculators.js?v=20261205-cero" defer></script>
+    <script src="modules/homunculus.js?v=20260306l" defer></script>
+    <script src="scripts/farmacia_codigos_patologia.js?v=20261205-cie10" defer></script>
+    <script src="modules/exportManager.js?v=20261207-cm" defer></script>
+    <script src="modules/formController.js?v=20261207-cm" defer></script>
+    <script src="modules/profesionalesPrueba.js?v=20261209-pro" defer></script>
+    <script src="modules/dataManager.js?v=20261209-pro" defer></script>
+    <script src="modules/prebiologicManager.js?v=20261125-xl" defer></script>
+    <script src="modules/pharmacyRequest.js?v=20261206-via" defer></script>
+    <script src="modules/treatmentEventsManager.js?v=20261123a" defer></script>
+
+    <script src="modules/buscadorPacientes.js?v=20261206-bp" defer></script>
+    <script src="script.js?v=20261206-bp" defer></script>
+    <script src="scripts/reuma_patient_read_port.js?v=20260926a" defer></script>
+    <script src="scripts/script_dashboard.js?v=20261124-col" defer></script>
+</body>
+</html>

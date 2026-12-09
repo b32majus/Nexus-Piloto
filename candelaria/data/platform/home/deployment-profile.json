@@ -1,0 +1,24 @@
+{
+  "profileVersion": "1",
+  "deploymentId": "can-pilot-01",
+  "siteId": "CAN",
+  "display": {
+    "productName": "NEXus",
+    "siteName": "Hospital Universitario Nuestra Señora de Candelaria"
+  },
+  "persistenceMode": "session-only",
+  "modules": [
+    {
+      "moduleId": "farmacia",
+      "enabled": true,
+      "qualificationState": "QUALIFIED_FOR_SITE",
+      "qualificationEvidence": "Piloto CAN: calificación hospital x módulo pendiente de confirmar por Sil (#724/#725/#726)"
+    },
+    {
+      "moduleId": "reuma",
+      "enabled": true,
+      "qualificationState": "QUALIFIED_FOR_SITE",
+      "qualificationEvidence": "Piloto CAN: calificación hospital x módulo pendiente de confirmar por Sil (#724/#725/#726)"
+    }
+  ]
+}
