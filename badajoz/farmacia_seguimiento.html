@@ -1,0 +1,485 @@
+        <!DOCTYPE html>
+        <html lang="es">
+        <head>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://cima.aemps.es; object-src 'none'; base-uri 'self'; form-action 'self'">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="fh-build-id" content="fh-cima-contextless-selection-p0-20260730">
+    <title>Hub Clínico — Seguimiento Farmacia</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="preload" href="vendor/inter/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="vendor/fontawesome/webfonts/fa-solid-900.woff2" as="font" type="font/woff2" crossorigin>
+    <style>@layer nx.vendor, nx.tokens, nx.base, nx.piezas, modulo; @import url("vendor/fontawesome/css/all.min.css?v=6.0.0-beta3") layer(nx.vendor);</style>
+    <link rel="stylesheet" href="css/nexus_tokens.css?v=20261125-ayuda">
+    <link rel="stylesheet" href="css/nexus_base.css?v=20261122-t7f">
+    <link rel="stylesheet" href="css/nexus_piezas.css?v=20261206-bp">
+    <link rel="modulepreload" href="modules/nexus/piezas/nx-shell.js">
+    <link rel="modulepreload" href="modules/nexus/menus.js">
+    <link rel="modulepreload" href="modules/nexus/version.js">
+    <link rel="modulepreload" href="modules/nexus/avisos.js">
+    <link rel="modulepreload" href="modules/nexus/piezas/nx-aviso.js">
+    <link rel="stylesheet" href="style.css?v=20261206-bp">
+    <link rel="stylesheet" href="farmacia_style.css?v=20261124-h04">
+    <style>
+    @layer modulo {
+    /* T01 #795 (C-088 VIS-01): tratamiento de insignias del segmento EA según
+       el máster G0 v0.4 aprobado (píldora encajonada). Solo alcanza a la
+       insignia de recuento EA y a la insignia de la sección EA. */
+    #fhSegEaCountBadge,
+    #modSeguimientoEa > .nx-tarjeta__titulo > .nx-etiqueta {
+        border: 1px solid var(--nx-color-borde);
+        background: var(--nx-color-superficie-suave);
+        color: var(--nx-color-texto-suave);
+        border-radius: 6px;
+        padding: 4px 7px;
+        font-size: 10px;
+        font-weight: 750;
+        text-transform: uppercase;
+        letter-spacing: .4px;
+        display: inline-flex;
+        align-items: center;
+    }
+    /* C-088 VIS-03: insignia de estado de las tarjetas EA según el máster
+       G0 v0.4 (ámbar/naranja, casi cuadrada, más pequeña). Solo alcanza a la
+       insignia de estado dentro de las tarjetas EA; no toca otras insignias. */
+    #fhSegEaList .ea-t01-card .status-badge--ea-card {
+        background: var(--nx-color-aviso-fondo);
+        color: var(--nx-color-aviso);
+        border: 1px solid var(--nx-color-aviso-borde);
+        border-radius: 4px;
+        padding: 3px 8px;
+        font-size: 10px;
+        font-weight: 750;
+        text-transform: uppercase;
+        letter-spacing: .4px;
+        display: inline-flex;
+        align-items: center;
+    }
+    /* PR #798 CI: trasladar solo la presentación de T01 a CSS scoped,
+       sin modificar composición G0 ni comportamiento clínico. */
+    #modSeguimientoEa > .ea-t01-section-heading {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+    #modSeguimientoEa .ea-t01-section-note {
+        margin-left: auto;
+    }
+    #modSeguimientoEa .ea-t01-heading-row {
+        display: flex;
+        align-items: baseline;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+    #modSeguimientoEa .ea-t01-entry-actions {
+        display: flex;
+        align-items: flex-end;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+    #modSeguimientoEa .ea-t01-prior-picker {
+        margin: 0;
+        min-width: 260px;
+        flex: 1 1 260px;
+    }
+    #modSeguimientoEa .ea-t01-summary-row {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+    #modSeguimientoEa .ea-t01-summary-content {
+        min-width: 0;
+    }
+    #modSeguimientoEa .ea-t01-summary-copy {
+        font-weight: 800;
+        color: var(--nx-color-texto);
+    }
+    /* VIS-04: solo los dos campos de la tarjeta EA expandida, como G0. */
+    #fhSegEaList .ea-t01-clinical-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+        margin-top: 14px;
+    }
+    #fhSegEaList .ea-t01-clinical-field {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        min-width: 0;
+    }
+    #fhSegEaList .ea-t01-clinical-field select {
+        width: 100%;
+        min-width: 0;
+        max-width: 100%;
+    }
+    @media (max-width: 690px) {
+        #fhSegEaList .ea-t01-clinical-grid {
+            grid-template-columns: minmax(0, 1fr);
+        }
+    }
+    /* Editor G0 de causalidad: sin contexto de episodio/sospechoso los
+       controles quedan visiblemente inactivos. */
+    #modSeguimientoCausalidad .causality-chip:disabled,
+    #modSeguimientoCausalidad .causality-chip[aria-disabled="true"] {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+    #modSeguimientoCausalidad .causality-chip--active:disabled {
+        background: var(--nx-color-tenue);
+        border-color: var(--nx-color-tenue);
+        color: var(--nx-color-sobre-principal);
+    }
+    #modSeguimientoCausalidad select:disabled {
+        background: var(--nx-color-superficie-suave);
+        color: var(--nx-color-texto-suave);
+        cursor: not-allowed;
+    }
+    }
+    </style>
+</head>
+        <body class="nx-pagina">
+            <div class="nx-marco">
+<nx-shell modulo="farmacia" raiz="" pagina="farmacia_seguimiento.html">
+<p class="nx-profesional"><i class="fas fa-user-circle" aria-hidden="true"></i> <span id="currentProfessional">Sin identificar</span></p>
+<div class="nx-buscador" role="search">
+<div class="nx-campo">
+<label class="nx-campo__etiqueta" for="patientSearch">Buscar paciente</label>
+<input class="nx-campo__control" type="text" id="patientSearch" placeholder="Buscar paciente por CIP..." autocomplete="off">
+</div>
+<button type="button" class="nx-boton nx-boton--secundario nx-boton--icono hidden" id="clearPatientSearch" aria-label="Limpiar búsqueda"><i class="fas fa-times-circle" aria-hidden="true"></i></button>
+</div>
+<div class="db-status-indicator db-status-indicator--loaded" id="dbStatusIndicator" role="status" title="Conjunto de datos demo de Farmacia cargado">
+        <i class="fas fa-database db-status-indicator__icon" id="dbStatusIcon"></i>
+        <div class="db-status-indicator__text">
+            <span class="db-status-indicator__label" id="dbStatusLabel">Dataset demo FH</span>
+            <span class="db-status-indicator__time" id="dbStatusTime">CSV sintético</span>
+        </div>
+    </div>
+<div class="catalog-sidebar-block catalog-sidebar-block--compact">
+        <div class="catalog-sidebar-header">
+            <i class="fas fa-pills"></i> Catálogo farmacológico
+            <i class="fas fa-info-circle catalog-sidebar-info" title="Búsqueda en CIMA en directo; si no responde, se usa el catálogo guardado." aria-label="Búsqueda en CIMA en directo; si no responde, se usa el catálogo guardado."></i>
+        </div>
+        <div class="catalog-sidebar-status" id="catalogSidebarStatus" data-catalog-status>CIMA en directo</div>
+        <p class="catalog-sidebar-note" id="catalogSidebarNote">Esperando detalles…</p>
+        <button type="button" id="sidebarLoadCatalog" class="btn btn-sm btn-outline catalog-sidebar-btn hidden" aria-hidden="true" tabindex="-1"><i class="fas fa-upload"></i> Cargar catálogo</button>
+        <input type="file" id="sidebarFileCatalog" class="hidden" accept=".xlsx,.xls">
+    </div>
+</nx-shell>
+<script type="module" async src="modules/nexus/piezas/nx-shell.js"></script>
+                <main class="nx-marco__contenido farmacia-paciente farmacia-paciente--seguimiento">
+        <nx-aviso tipo="aviso" role="note" data-solo-demo titulo="Demo Farmacia v0.2 — Datos sintéticos.">Prototipo funcional sin datos reales, sin integración JARA/SES/Farmatool y sin seguridad productiva.</nx-aviso>
+<header class="nx-cabecera">
+    <div>
+        <p class="nx-cabecera__ruta">Farmacia Hospitalaria · Paciente</p>
+        <h1 class="nx-cabecera__titulo">Visita de Seguimiento</h1>
+        <p class="nx-cabecera__texto">Registre optimización, suspensión, adherencia Morisky-Green, PROMs y efectos adversos.</p>
+    </div>
+</header>
+<section class="nx-tarjeta validation-modules-nav-card validation-modules-nav-card--compact hidden">
+    <div class="validation-modules-nav validation-modules-nav--compact" aria-labelledby="seguimientoModulesTitle">
+        <div class="validation-modules-nav__header">
+            <h2 class="nx-tarjeta__titulo" id="seguimientoModulesTitle">Módulos disponibles</h2>
+        </div>
+        <div class="validation-modules-nav__links validation-modules-nav__links--compact">
+            <a class="nx-boton nx-boton--secundario validation-module-link" href="#modTratamientoPrincipal">Tratamiento principal</a>
+            <a class="nx-boton nx-boton--secundario validation-module-link" href="#modOtrosFarmacos">Otros fármacos / biológicos</a>
+            <!-- modPrebiologico eliminado en WO7E.1: no aportaba info prebiológica real -->
+            <a class="nx-boton nx-boton--secundario validation-module-link" href="#modSeguimientoEa">Seguimiento / efectos adversos</a>
+            <a class="nx-boton nx-boton--secundario validation-module-link" href="#modSeguimientoCausalidad">Análisis de causalidad</a>
+            <a class="nx-boton nx-boton--secundario validation-module-link" href="#" id="navToDashboardPaciente"><i class="fas fa-user-circle" aria-hidden="true"></i> Panel del paciente</a>
+            <a class="nx-boton nx-boton--secundario validation-module-link" href="#modExportacion">Exportación</a>
+        </div>
+    </div>
+</section><section class="nx-tarjeta" id="modTratamientoPrincipal"><h2 class="nx-tarjeta__titulo">Tratamiento actual</h2>
+    <div class="nx-formulario"><div class="nx-campo"><label class="nx-campo__etiqueta" for="fhSegCip">CIP</label><div class="cip-search-wrap"><input type="text" id="fhSegCip" class="nx-campo__control" placeholder="Buscar paciente por CIP..." autocomplete="off"><i class="fas fa-search cip-search-icon" aria-hidden="true"></i><button type="button" class="cip-search-action" id="fhSegCipSearchBtn" aria-label="Buscar CIP"><i class="fas fa-search"></i></button></div></div><div class="nx-campo"><label class="nx-campo__etiqueta" for="fhSegServicio">Origen</label><select class="nx-campo__control" id="fhSegServicio"><option value="">Seleccionar...</option><option>Dermatología</option><option>Reumatología</option><option>Digestivo</option><option>Alergología</option><option>Oncología</option><option>Medicina Interna</option><option>Otro</option></select><input type="text" class="nx-campo__control hidden" id="fhSegServicioOtro" placeholder="Especificar otro servicio"></div><div class="nx-campo"><label class="nx-campo__etiqueta" for="fhSegPatologia">Indicación</label><select class="nx-campo__control" id="fhSegPatologia"><option value="">Seleccionar...</option></select><input type="text" class="nx-campo__control hidden" id="fhSegPatologiaOtro" placeholder="Especificar otra patología"></div><div class="nx-campo"><label class="nx-campo__etiqueta" for="fhSegCie10">CIE-10</label><input type="text" class="nx-campo__control" id="fhSegCie10" readonly placeholder="Se rellena con la patología"><p class="nx-campo__ayuda" id="fhSegCodigosPatologia"></p></div><div class="nx-campo"><label class="nx-campo__etiqueta" for="fhSegSes">Programa SES</label><input type="text" class="nx-campo__control" id="fhSegSes" readonly placeholder="Se rellena con la patología"></div></div>
+    <div class="seg-line-selection" aria-labelledby="fhSegLineCardsTitle"><h3 id="fhSegLineCardsTitle">Líneas de tratamiento del paciente</h3><div class="seg-line-cards" id="fhSegLineCards"></div><div class="seg-line-selection__editors"><div class="nx-campo seg-line-selection__selector"><label class="nx-campo__etiqueta" for="fhSegLineaPrincipal">Línea que estás editando</label><select class="nx-campo__control" id="fhSegLineaPrincipal"><option value="">Seleccionar línea...</option></select></div><div class="nx-campo seg-line-selection__dispensed"><label class="nx-campo__etiqueta" for="fhSegDispensado">Dispensado en esta visita</label><select class="nx-campo__control" id="fhSegDispensado" disabled><option value="" disabled selected>No aplicable sin línea</option><option value="no">No</option><option value="si">Sí</option></select></div></div><p class="seg-line-selection__help" id="fhSegLineEditorHelp">Seleccione una línea activa para registrar datos específicos de tratamiento.</p></div>
+    <div class="nx-formulario"><div class="nx-campo"><label class="nx-campo__etiqueta" for="fhSegTipoRelacionTerapia">Tipo de movimiento terapéutico</label><select class="nx-campo__control" id="fhSegTipoRelacionTerapia"><option value="sin_cambios">Sin cambios</option><option value="optimizacion">Optimización</option><option value="suspension">Suspensión</option></select></div><div class="nx-campo"><label class="nx-campo__etiqueta" for="fhSegEstadoLinea">Estado de la línea</label><input class="nx-campo__control" id="fhSegEstadoLinea" readonly></div></div>
+    <div class="resumen-datos" id="fhSegTratamientoGrid"></div>
+    <div id="fhSegAutocompleteBlock" class="hidden"><div><div class="nx-campo"><label class="nx-campo__etiqueta" for="fhSegDrugSearch">Buscar fármaco por marca, principio activo o código</label><div class="autocomplete-wrapper"><input type="text" id="fhSegDrugSearch" class="nx-campo__control" placeholder="Ej. Cosentyx, secukinumab, Humira..." autocomplete="off"><div id="fhSegAutocompleteDropdown" class="autocomplete-dropdown hidden"></div></div></div></div></div>
+    <div class="nx-formulario"><div class="nx-campo"><label class="nx-campo__etiqueta" for="fhSegFarmaco">Fármaco / Marca</label><input class="nx-campo__control" id="fhSegFarmaco" readonly></div><div class="nx-campo"><label class="nx-campo__etiqueta" for="fhSegPrincipioActivo">Principio activo</label><input class="nx-campo__control" id="fhSegPrincipioActivo" readonly></div><div class="nx-campo"><label class="nx-campo__etiqueta" for="fhSegPresentacion">Presentación</label><input class="nx-campo__control" id="fhSegPresentacion" readonly></div><div class="nx-campo"><label class="nx-campo__etiqueta" for="fhSegDosisActual">Dosis</label><input class="nx-campo__control" id="fhSegDosisActual" readonly><span class="nx-etiqueta hidden" id="fhSegOptimizadoBadge" hidden>Optimizado en la visita anterior</span></div></div>
+    <div class="nx-formulario"><div class="nx-campo"><label class="nx-campo__etiqueta" for="fhSegVia">Vía</label><select class="nx-campo__control" id="fhSegVia"><option value="">Seleccionar…</option><option>SC</option><option>IV</option><option>Oral</option><option>IM</option><option>Otra</option></select></div><div class="nx-campo"><label class="nx-campo__etiqueta" for="fhSegPautaActual">Pauta / Intervalo</label><select class="nx-campo__control" id="fhSegPautaActual"><option value="">Seleccionar...</option></select><input type="text" class="nx-campo__control hidden" id="fhSegPautaActualOtro" placeholder="Especificar otra pauta"></div><div class="nx-campo"><label class="nx-campo__etiqueta" for="fhSegCodigoNacional">Cód. Nacional</label><input class="nx-campo__control" id="fhSegCodigoNacional" readonly></div><div class="nx-campo"><label class="nx-campo__etiqueta" for="fhSegNregistro">Nº Registro</label><input class="nx-campo__control" id="fhSegNregistro" readonly></div></div>
+    <div class="nx-formulario"><div class="nx-campo"><label class="nx-campo__etiqueta" for="fhSegEtiquetas">Etiquetas</label><input class="nx-campo__control" id="fhSegEtiquetas" readonly></div><div class="nx-campo"><label class="nx-campo__etiqueta" for="fhSegFechaInicio">Fecha inicio / 1ª visita</label><input class="nx-campo__control" id="fhSegFechaInicio" readonly></div><div class="nx-campo"><label class="nx-campo__etiqueta" for="fhSegUltimaAdherencia">Última adherencia</label><input class="nx-campo__control" id="fhSegUltimaAdherencia" readonly></div><div class="nx-campo"><label class="nx-campo__etiqueta" for="fhSegUltimosProms">Últimos PROMs</label><input class="nx-campo__control" id="fhSegUltimosProms" readonly></div></div>
+    <div class="nx-formulario"><div class="nx-campo"><label class="nx-campo__etiqueta" for="fhSegOrigenCatalogo">Origen catálogo</label><input class="nx-campo__control" id="fhSegOrigenCatalogo" readonly></div><div class="nx-campo"><label class="nx-campo__etiqueta" for="fhSegEaPrevios">EA previos</label><input class="nx-campo__control" id="fhSegEaPrevios" readonly></div></div>
+    <div class="cima-context-card">
+        <div class="cima-context-card__icon"><i class="fas fa-flask" aria-hidden="true"></i></div>
+        <div class="cima-context-card__body">
+            <span class="cima-context-card__label">Principio activo (CIMA)</span>
+            <span class="cima-context-card__value" id="fhSegCimaContextPrincipioActivo">—</span>
+            <span class="cima-context-card__hint">Contexto del catálogo farmacológico CIMA.</span>
+        </div>
+    </div>
+</section>
+<section class="nx-tarjeta" id="modOtrosFarmacos" title="Otros fármacos / biológicos relacionados">
+    <h2 class="nx-tarjeta__titulo">Otros fármacos / biológicos</h2>
+    <p class="validation-module__intro">Registre aquí tratamientos activos previos o líneas ya existentes, biológicos históricos, concomitantes, exposiciones u otros fármacos relevantes. La documentación no inicia, añade ni cambia tratamientos; un tratamiento nuevo requiere solicitud y validación farmacoterapéutica.</p>
+    <div class="validation-module__actions">
+        <button type="button" class="nx-boton nx-boton--principal btn-add-drug" id="btnSegAddOtherDrug"><i class="fas fa-plus"></i> Registrar tratamiento activo previo / línea existente</button>
+    </div>
+    <p class="empty-state" id="segOtrosFarmacosEmpty">Sin otros fármacos añadidos todavía.</p>
+    <div class="other-drugs-list" id="segOtrosFarmacosList" aria-live="polite"></div>
+</section>
+<!-- modPrebiologico eliminado en WO7E.1: no aportaba información prebiológica real en seguimiento -->
+<section class="nx-tarjeta"><h2 class="nx-tarjeta__titulo">Evolución farmacoterapéutica</h2>
+    <div class="nx-formulario"><div class="nx-campo"><label class="nx-campo__etiqueta" for="fhSegFecha">Fecha seguimiento</label><input type="date" class="nx-campo__control" id="fhSegFecha"></div><div class="nx-campo"><label class="nx-campo__etiqueta" for="fhSegCambiaNivel">¿Cambia nivel de estratificación?</label><select class="nx-campo__control" id="fhSegCambiaNivel"><option>No</option><option>Sí</option></select></div><div class="nx-campo"><label class="nx-campo__etiqueta" for="fhSegNuevoNivel">Nuevo nivel si cambia</label><select class="nx-campo__control" id="fhSegNuevoNivel"><option></option><option>Nivel 1</option><option>Nivel 2</option><option>Nivel 3</option></select></div></div>
+    <div class="nx-acciones"><a class="nx-boton nx-boton--secundario" href="https://ramonmorillo.github.io/hub-estratificacionCMO/" target="_blank" rel="noopener noreferrer"><i class="fas fa-external-link-alt" aria-hidden="true"></i> Acceso a Estratificación SEFH</a></div>
+    <div class="nx-formulario"><div class="nx-campo"><label class="nx-campo__etiqueta" for="fhSegOptimiza">¿Requiere optimización?</label><select class="nx-campo__control" id="fhSegOptimiza"><option>No</option><option>Sí</option></select></div><div class="nx-campo"><label class="nx-campo__etiqueta" for="fhSegNuevaDosis">Nueva dosis</label><input class="nx-campo__control" id="fhSegNuevaDosis"></div><div class="nx-campo"><label class="nx-campo__etiqueta" for="fhSegNuevaPauta">Nueva pauta / intervalo</label><select class="nx-campo__control" id="fhSegNuevaPauta"><option value="">Seleccionar...</option></select><input type="text" class="nx-campo__control hidden" id="fhSegNuevaPautaOtro" placeholder="Especificar otra pauta"></div><div class="nx-campo"><label class="nx-campo__etiqueta" for="fhSegMotivoOpt">Motivo optimización</label><select class="nx-campo__control" id="fhSegMotivoOpt"><option>No aplica</option><option>Respuesta clínica adecuada</option><option>Respuesta insuficiente</option><option>Ajuste por peso</option><option>Efecto adverso</option><option>Adherencia</option><option>Criterio farmacoterapéutico</option><option>Otro</option></select></div></div>
+    <div class="nx-formulario"><div class="nx-campo"><label class="nx-campo__etiqueta" for="fhSegSuspension">¿Suspensión?</label><select class="nx-campo__control" id="fhSegSuspension"><option>No</option><option>Sí</option></select></div><div class="nx-campo"><label class="nx-campo__etiqueta" for="fhSegMotivoSusp">Motivo suspensión</label><select class="nx-campo__control" id="fhSegMotivoSusp"><option>No aplica</option><option>Efecto adverso</option><option>Falta de eficacia</option><option>Decisión clínica</option><option>Preferencia paciente</option><option>Problema de adherencia</option><option>Otro</option></select></div></div>
+    <div><div class="nx-campo"><label class="nx-campo__etiqueta" for="fhSegObservacionesLinea">Observaciones de esta línea</label><textarea class="nx-campo__control" id="fhSegObservacionesLinea" rows="3"></textarea></div></div>
+    <div><div id="fhSegCambioFarmacoNotice" class="notice-box notice-box--info"><i class="fas fa-info-circle" aria-hidden="true"></i><span>El cambio de fármaco requiere nueva solicitud y validación farmacoterapéutica desde el servicio clínico de origen.</span></div></div>
+</section>
+<section class="nx-tarjeta" id="modSeguimientoAdherencia"><h2 class="nx-tarjeta__titulo">Adherencia al tratamiento</h2>
+    <div>
+        <div class="nx-campo">
+            <label class="nx-campo__etiqueta">Morisky-Green 4 preguntas</label>
+            <div class="mg-card-list">
+                <div class="mg-card">
+                    <div class="mg-card__question">1. ¿Olvida tomarlo?</div>
+                    <div class="mg-card__options">
+                        <div class="mg-chip-group" data-mg-name="mg1">
+                            <button type="button" class="mg-chip" data-mg-name="mg1" data-mg-value="si">Sí</button>
+                            <button type="button" class="mg-chip" data-mg-name="mg1" data-mg-value="no">No</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="mg-card">
+                    <div class="mg-card__question">2. ¿Lo toma a la hora?</div>
+                    <div class="mg-card__options">
+                        <div class="mg-chip-group" data-mg-name="mg2">
+                            <button type="button" class="mg-chip" data-mg-name="mg2" data-mg-value="si">Sí</button>
+                            <button type="button" class="mg-chip" data-mg-name="mg2" data-mg-value="no">No</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="mg-card">
+                    <div class="mg-card__question">3. ¿Lo deja si se encuentra bien?</div>
+                    <div class="mg-card__options">
+                        <div class="mg-chip-group" data-mg-name="mg3">
+                            <button type="button" class="mg-chip" data-mg-name="mg3" data-mg-value="si">Sí</button>
+                            <button type="button" class="mg-chip" data-mg-name="mg3" data-mg-value="no">No</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="mg-card">
+                    <div class="mg-card__question">4. ¿Lo deja si le sienta mal?</div>
+                    <div class="mg-card__options">
+                        <div class="mg-chip-group" data-mg-name="mg4">
+                            <button type="button" class="mg-chip" data-mg-name="mg4" data-mg-value="si">Sí</button>
+                            <button type="button" class="mg-chip" data-mg-name="mg4" data-mg-value="no">No</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="mg-result" id="fhSegMoriskyResultado">Resultado Morisky-Green: pendiente de completar</div>
+</section>
+<section class="nx-tarjeta" id="modSeguimientoProms"><h2 class="nx-tarjeta__titulo">PROMs de seguimiento</h2>
+    <div class="nx-formulario">
+        <div class="nx-campo"><label class="nx-campo__etiqueta" for="fhSegProms">PROMs seguimiento</label><select class="nx-campo__control" id="fhSegProms"><option>No recogido</option><option value="Sí, recoger DLQI + EVA dolor/prurito">Sí</option></select></div>
+    </div>
+    <p class="nx-campo__ayuda" id="fhSegPromsAviso" hidden></p>
+    <div id="fhSegPromsExpanded" class="hidden">
+    <h3 class="nx-tarjeta__titulo" id="fhSegPromsTitulo">PROMs — DLQI y EVA</h3>
+    <div class="proms-block" id="fhSegDlqiBlock">
+        <p class="proms-block__subtitle">DLQI — Índice de Calidad de Vida en Dermatología. Señale cómo le ha afectado su piel durante la <strong>última semana</strong>.</p>
+        <div class="dlqi-questions" id="fhSegDlqiQuestions"></div>
+        <div class="dlqi-result" id="fhSegDlqiResult">
+            <span class="dlqi-result__label">Puntuación total DLQI:</span>
+            <span class="dlqi-result__value" id="fhSegDlqiTotal">—</span>
+            <span class="dlqi-result__max">/ 30</span>
+            <span class="dlqi-result__interp" id="fhSegDlqiInterp"></span>
+        </div>
+    </div>
+    <div class="proms-block hidden" id="fhSegRapid3Block">
+        <p class="proms-block__subtitle">RAPID3 — Función física MDHAQ (últimos 7 días)</p>
+        <p class="nx-campo__ayuda">0 = Sin dificultad | 1 = Con alguna dificultad | 2 = Con mucha dificultad | 3 = Incapaz</p>
+        <div id="fhSegMdhaqQuestions"></div>
+        <div class="dlqi-result" id="fhSegRapid3Result">
+            <span class="dlqi-result__label">Puntuación RAPID3:</span>
+            <span class="dlqi-result__value" id="fhSegRapid3Total">—</span>
+            <span class="dlqi-result__max">/ 30</span>
+            <span class="dlqi-result__interp" id="fhSegRapid3Categoria"></span>
+        </div>
+    </div>
+    <div class="proms-block" id="fhSegEvaBlock">
+        <p class="proms-block__subtitle">EVA — Escala Visual Analógica (marque la intensidad en una escala de 0 a 10)</p>
+        <div class="nx-formulario eva-grid">
+            <div class="nx-campo eva-group">
+                <label class="nx-campo__etiqueta" for="fhSegEvaDolorRange">EVA Dolor</label>
+                <div class="eva-input-row">
+                    <input type="range" id="fhSegEvaDolorRange" min="0" max="10" value="0" class="eva-range">
+                    <span class="eva-value" id="fhSegEvaDolorValue">0</span>
+                </div>
+            </div>
+            <div class="nx-campo eva-group">
+                <label class="nx-campo__etiqueta" for="fhSegEvaPruritoRange">EVA Prurito</label>
+                <div class="eva-input-row">
+                    <input type="range" id="fhSegEvaPruritoRange" min="0" max="10" value="0" class="eva-range">
+                    <span class="eva-value" id="fhSegEvaPruritoValue">0</span>
+                </div>
+            </div>
+            <div class="nx-campo eva-group hidden">
+                <label class="nx-campo__etiqueta" for="fhSegEvaGlobalRange">EVA Global del paciente</label>
+                <div class="eva-input-row">
+                    <input type="range" id="fhSegEvaGlobalRange" min="0" max="10" value="0" class="eva-range">
+                    <span class="eva-value" id="fhSegEvaGlobalValue">0</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</section>
+<section class="nx-tarjeta" id="modSeguimientoEa"><h2 class="nx-tarjeta__titulo ea-t01-section-heading"><span>Evaluación de efectos adversos</span><span class="nx-etiqueta ea-t01-section-note">FECHA DEL ACTO EN EVOLUCIÓN · SIN DUPLICADOS</span></h2>
+    <div class="nx-formulario">
+        <div class="nx-campo"><label class="nx-campo__etiqueta" for="fhSeguimientoEaPresente">¿Se han identificado o revisado acontecimientos adversos en esta visita?</label><select class="nx-campo__control" id="fhSeguimientoEaPresente"><option value="no_consta">No consta</option><option value="no">No</option><option value="si">Sí</option></select><p class="search-card__hint">No = ausencia documentada en esta visita · No consta = no hay información suficiente. Ninguno resuelve episodios anteriores.</p></div>
+        <div class="nx-campo hidden" id="fhSeguimientoEaGravedadRow"><label class="nx-campo__etiqueta" for="fhSeguimientoEaGravedad">Gravedad del efecto adverso</label><select class="nx-campo__control" id="fhSeguimientoEaGravedad"><option value="">Seleccionar...</option><option value="Leve">Leve</option><option value="Moderado">Moderado</option><option value="Grave">Grave</option><option value="Requiere suspensión / derivación">Requiere suspensión / derivación</option></select></div>
+        <div class="nx-campo hidden" id="fhSeguimientoEaResueltoRow"><label class="nx-campo__etiqueta" for="fhSeguimientoEaResuelto">¿Se ha solucionado el efecto adverso?</label><select class="nx-campo__control" id="fhSeguimientoEaResuelto"><option value="no_consta">No consta</option><option value="no">No</option><option value="si">Sí</option><option value="en_seguimiento">En seguimiento</option></select></div>
+        <div class="nx-campo hidden" id="fhSeguimientoEaCorregidoRow"><label class="nx-campo__etiqueta" for="fhSeguimientoEaCorregido">¿Cómo se ha corregido el efecto adverso?</label><select class="nx-campo__control" id="fhSeguimientoEaCorregido"><option value="no_consta">No consta</option><option value="reduccion_dosis">Reducción de dosis</option><option value="cambio_farmaco">Cambio de fármaco</option><option value="tratamiento_sintomatico">Tratamiento sintomático</option><option value="suspension_temporal">Suspensión temporal</option><option value="otro">Otro</option></select></div>
+    </div>
+    <div class="hidden" id="fhSegEaZone">
+        <div class="ea-t01-heading-row"><h3 class="nx-tarjeta__titulo">EA de esta visita <span class="nx-etiqueta" id="fhSegEaCountBadge">0</span></h3></div>
+        <p class="search-card__hint">Descripción del EA nuevo obligatoria al finalizar · Otros datos opcionales</p>
+        <div class="nx-acciones ea-t01-entry-actions">
+            <button type="button" class="nx-boton nx-boton--principal btn-sm" id="fhSegAddEaBtn"><i class="fas fa-plus" aria-hidden="true"></i> Añadir EA nuevo</button>
+        </div>
+        <p class="search-card__hint">Continuidad y recurrencia requieren selección explícita: pulse Continúa, Resuelto o Recurrencia en el episodio anterior. Cada visita registra su propia observación; el episodio anterior no se modifica.</p>
+        <div id="fhSegEaPriorEpisodes" aria-live="polite"></div>
+        <p class="empty-state hidden" id="fhSegEaEmpty">Sin EA añadidos todavía en esta visita.</p>
+        <div id="fhSegEaList" data-fh-transient aria-live="polite"></div>
+        <div id="fhSegEaContradictionNotice" class="notice-box notice-box--warning hidden" role="alert"><i class="fas fa-exclamation-triangle" aria-hidden="true"></i><span>No se puede cambiar a «No» o «No consta»: este acto ya tiene EA incorporados. La contradicción se resuelve con conciliación explícita, nunca borrando datos; no se ha eliminado nada.</span></div>
+        <div class="ea-t01-summary-row">
+            <div class="ea-t01-summary-content">
+                <p class="search-card__hint ea-t01-summary-copy" id="fhSegEaSummary" aria-live="polite">0 observación/es en esta visita · 0 episodio/s relacionado/s</p>
+                <p class="search-card__hint">Ejemplo editable; no guarda en historia clínica ni genera notificaciones.</p>
+            </div>
+        </div>
+        <div class="notice-box notice-box--info"><i class="fas fa-info-circle" aria-hidden="true"></i><span>Borrador ≠ incorporado ≠ guardado. «Incorporado» forma parte de la representación preparada del acto en edición; esta unidad no tiene guardado en destino: al salir o recargar la pantalla no se recupera. Ejemplo editable, no guarda en historia clínica ni genera notificaciones.</span></div>
+    </div>
+    <div class="hidden" id="fhSeguimientoEaObservacionesRow"><div class="nx-campo"><label class="nx-campo__etiqueta" for="fhSeguimientoEaObservaciones">Descripción breve / observaciones</label><textarea class="nx-campo__control" id="fhSeguimientoEaObservaciones" rows="3"></textarea></div></div>
+    <div class="hidden" id="fhSeguimientoEaFarmacoRow">
+        <div class="nx-campo"><span class="nx-campo__etiqueta">Fármacos sospechosos en esta visita</span><div class="ea-suspect-list" id="fhSeguimientoEaSuspectCandidates"></div></div>
+        <div class="nx-formulario">        <div class="nx-campo"><label class="nx-campo__etiqueta" for="fhSeguimientoEaFarmacoSospechoso">Fármaco cuya causalidad estás evaluando</label><select class="nx-campo__control" id="fhSeguimientoEaFarmacoSospechoso" disabled><option value="">Seleccionar sospechoso...</option></select></div></div>
+    </div>
+    <div id="fhSeguimientoEaNoCausalidad" class="notice-box notice-box--info"><i class="fas fa-info-circle" aria-hidden="true"></i><span>No se activa evaluación de causalidad.</span></div>
+    <div id="fhSeguimientoEaActivationNotice" class="notice-box notice-box--info hidden"><i class="fas fa-info-circle" aria-hidden="true"></i><span>Para activar los cuestionarios de causalidad, marque primero que existe efecto adverso en la visita de seguimiento.</span></div>
+    <div class="hidden" id="fhSegEaSospechosos"></div>
+</section>
+<section class="nx-tarjeta hidden" id="modSeguimientoCausalidad"><h2 class="nx-tarjeta__titulo">Análisis de causalidad</h2>
+<div class="nx-formulario hidden" id="fhCausalityContextRow" hidden>
+    <div class="nx-campo"><label class="nx-campo__etiqueta" for="fhCausalityEpisode">Episodio adverso de esta visita</label><select class="nx-campo__control" id="fhCausalityEpisode" disabled><option value="">Seleccionar episodio adverso…</option></select></div>
+    <div class="nx-campo"><label class="nx-campo__etiqueta" for="fhCausalitySuspect">Medicamento sospechoso del episodio</label><select class="nx-campo__control" id="fhCausalitySuspect" disabled><option value="">Seleccionar sospechoso...</option></select></div>
+</div>
+<div id="fhCausalityContextoVacio" class="notice-box notice-box--info hidden"><i class="fas fa-info-circle" aria-hidden="true"></i><span></span></div>
+<div id="fhCausalityAvisoProvisional" class="notice-box notice-box--warning hidden"><i class="fas fa-exclamation-triangle" aria-hidden="true"></i><span>Resultado provisional calculado con el algoritmo existente a partir de las respuestas registradas en esta edición. No constituye una evaluación clínica formal registrada ni forma parte del acto preparado.</span></div>
+<div class="causality-section" id="modNaranjo" title="Algoritmo de Naranjo">
+    <h3 class="nx-tarjeta__titulo">Algoritmo de Naranjo</h3>
+    <p class="nx-tarjeta__subtitulo">Estimación de causalidad del evento adverso</p>
+    <div class="causality-result-grid causality-result-grid--top">
+        <div class="dato-resumen"><span class="dato-resumen__etiqueta">Fármaco sospechoso</span><span class="dato-resumen__valor" id="fhSeguimientoEaContextoNaranjo">—</span></div>
+        <div class="dato-resumen"><span class="dato-resumen__etiqueta">Puntuación</span><span class="dato-resumen__valor" id="naranjoScore">—</span></div>
+        <div class="dato-resumen"><span class="dato-resumen__etiqueta">Categoría</span><span class="dato-resumen__valor" id="naranjoCategoria">No evaluado</span></div>
+    </div>
+    <p class="causality-help-text">Seleccione la opción más adecuada para cada criterio.</p>
+    <details class="causality-details" open>
+        <summary class="causality-summary"><i class="fas fa-chevron-right causality-summary__icon" aria-hidden="true"></i> Criterios de evaluación</summary>
+        <div class="causality-question-list">
+            <div class="causality-question"><label>1. Reacción previamente descrita</label><span class="causality-score-hint">Sí +1 · No 0 · Desconocido 0</span><div class="causality-chip-group" data-answer-id="naranjoQ1"><button type="button" class="causality-chip" data-value="si">Sí</button><button type="button" class="causality-chip" data-value="no">No</button><button type="button" class="causality-chip" data-value="desconocido">Desconocido</button></div></div>
+            <div class="causality-question"><label>2. Evento aparece después de administrar el fármaco</label><span class="causality-score-hint">Sí +2 · No -1 · Desconocido 0</span><div class="causality-chip-group" data-answer-id="naranjoQ2"><button type="button" class="causality-chip" data-value="si">Sí</button><button type="button" class="causality-chip" data-value="no">No</button><button type="button" class="causality-chip" data-value="desconocido">Desconocido</button></div></div>
+            <div class="causality-question"><label>3. Mejora tras retirar fármaco o administrar antagonista</label><span class="causality-score-hint">Sí +1 · No 0 · Desconocido 0</span><div class="causality-chip-group" data-answer-id="naranjoQ3"><button type="button" class="causality-chip" data-value="si">Sí</button><button type="button" class="causality-chip" data-value="no">No</button><button type="button" class="causality-chip" data-value="desconocido">Desconocido</button></div></div>
+            <div class="causality-question"><label>4. Reaparición tras readministración</label><span class="causality-score-hint">Sí +2 · No -1 · Desconocido 0</span><div class="causality-chip-group" data-answer-id="naranjoQ4"><button type="button" class="causality-chip" data-value="si">Sí</button><button type="button" class="causality-chip" data-value="no">No</button><button type="button" class="causality-chip" data-value="desconocido">Desconocido</button></div></div>
+            <div class="causality-question"><label>5. Existen causas alternativas</label><span class="causality-score-hint">Sí -1 · No +2 · Desconocido 0</span><div class="causality-chip-group" data-answer-id="naranjoQ5"><button type="button" class="causality-chip" data-value="si">Sí</button><button type="button" class="causality-chip" data-value="no">No</button><button type="button" class="causality-chip" data-value="desconocido">Desconocido</button></div></div>
+            <div class="causality-question"><label>6. Reaparición con placebo</label><span class="causality-score-hint">Sí -1 · No +1 · Desconocido 0</span><div class="causality-chip-group" data-answer-id="naranjoQ6"><button type="button" class="causality-chip" data-value="si">Sí</button><button type="button" class="causality-chip" data-value="no">No</button><button type="button" class="causality-chip" data-value="desconocido">Desconocido</button></div></div>
+            <div class="causality-question"><label>7. Concentraciones tóxicas detectadas</label><span class="causality-score-hint">Sí +1 · No 0 · Desconocido 0</span><div class="causality-chip-group" data-answer-id="naranjoQ7"><button type="button" class="causality-chip" data-value="si">Sí</button><button type="button" class="causality-chip" data-value="no">No</button><button type="button" class="causality-chip" data-value="desconocido">Desconocido</button></div></div>
+            <div class="causality-question"><label>8. Relación dosis-respuesta</label><span class="causality-score-hint">Sí +1 · No 0 · Desconocido 0</span><div class="causality-chip-group" data-answer-id="naranjoQ8"><button type="button" class="causality-chip" data-value="si">Sí</button><button type="button" class="causality-chip" data-value="no">No</button><button type="button" class="causality-chip" data-value="desconocido">Desconocido</button></div></div>
+            <div class="causality-question"><label>9. Reacción similar previa</label><span class="causality-score-hint">Sí +1 · No 0 · Desconocido 0</span><div class="causality-chip-group" data-answer-id="naranjoQ9"><button type="button" class="causality-chip" data-value="si">Sí</button><button type="button" class="causality-chip" data-value="no">No</button><button type="button" class="causality-chip" data-value="desconocido">Desconocido</button></div></div>
+            <div class="causality-question"><label>10. Evidencia objetiva</label><span class="causality-score-hint">Sí +1 · No 0 · Desconocido 0</span><div class="causality-chip-group" data-answer-id="naranjoQ10"><button type="button" class="causality-chip" data-value="si">Sí</button><button type="button" class="causality-chip" data-value="no">No</button><button type="button" class="causality-chip" data-value="desconocido">Desconocido</button></div></div>
+        </div>
+    </details>
+    <p class="causality-footer-ref">Resultado resumido en la parte superior.</p>
+</div>
+<div class="causality-section" id="modKarchLasagna" title="Algoritmo de Karch-Lasagna">
+    <h3 class="nx-tarjeta__titulo">Algoritmo de Karch-Lasagna</h3>
+    <p class="nx-tarjeta__subtitulo">Estimación de causalidad del evento adverso</p>
+    <div class="causality-result-grid causality-result-grid--top">
+        <div class="dato-resumen"><span class="dato-resumen__etiqueta">Fármaco sospechoso</span><span class="dato-resumen__valor" id="fhSeguimientoEaContextoKl">—</span></div>
+        <div class="dato-resumen"><span class="dato-resumen__etiqueta">Categoría</span><span class="dato-resumen__valor" id="klCategoria">No evaluado</span></div>
+    </div>
+    <p class="causality-help-text">Seleccione la opción más adecuada para cada criterio.</p>
+    <details class="causality-details" open>
+        <summary class="causality-summary"><i class="fas fa-chevron-right causality-summary__icon" aria-hidden="true"></i> Criterios de evaluación</summary>
+        <div class="causality-question-list">
+            <div class="causality-question"><label>1. Intervalo temporal compatible</label><div class="causality-chip-group" data-answer-id="klTemporal"><button type="button" class="causality-chip" data-value="si">Sí</button><button type="button" class="causality-chip" data-value="no">No</button><button type="button" class="causality-chip" data-value="no_se_sabe">No se sabe</button><button type="button" class="causality-chip" data-value="no_aplica">No aplica</button></div></div>
+            <div class="causality-question"><label>2. Evento conocido para medicamento/clase</label><div class="causality-chip-group" data-answer-id="klConocido"><button type="button" class="causality-chip" data-value="si">Sí</button><button type="button" class="causality-chip" data-value="no">No</button><button type="button" class="causality-chip" data-value="no_se_sabe">No se sabe</button><button type="button" class="causality-chip" data-value="no_aplica">No aplica</button></div></div>
+            <div class="causality-question"><label>3. Existe explicación alternativa</label><div class="causality-chip-group" data-answer-id="klAlternativa"><button type="button" class="causality-chip" data-value="si">Sí</button><button type="button" class="causality-chip" data-value="no">No</button><button type="button" class="causality-chip" data-value="no_se_sabe">No se sabe</button><button type="button" class="causality-chip" data-value="no_aplica">No aplica</button></div></div>
+            <div class="causality-question"><label>4. Se suspendió el medicamento</label><div class="causality-chip-group" data-answer-id="klSuspendido"><button type="button" class="causality-chip" data-value="si">Sí</button><button type="button" class="causality-chip" data-value="no">No</button><button type="button" class="causality-chip" data-value="no_se_sabe">No se sabe</button><button type="button" class="causality-chip" data-value="no_aplica">No aplica</button></div></div>
+            <div class="causality-question"><label>5. Mejoró tras suspensión</label><div class="causality-chip-group" data-answer-id="klMejoraRetirada"><button type="button" class="causality-chip" data-value="si">Sí</button><button type="button" class="causality-chip" data-value="no">No</button><button type="button" class="causality-chip" data-value="no_se_sabe">No se sabe</button><button type="button" class="causality-chip" data-value="no_aplica">No aplica</button></div></div>
+            <div class="causality-question"><label>6. Hubo readministración</label><div class="causality-chip-group" data-answer-id="klReadministracion"><button type="button" class="causality-chip" data-value="si">Sí</button><button type="button" class="causality-chip" data-value="no">No</button><button type="button" class="causality-chip" data-value="no_se_sabe">No se sabe</button><button type="button" class="causality-chip" data-value="no_aplica">No aplica</button></div></div>
+            <div class="causality-question"><label>7. Reapareció tras readministración</label><div class="causality-chip-group" data-answer-id="klReaparece"><button type="button" class="causality-chip" data-value="si">Sí</button><button type="button" class="causality-chip" data-value="no">No</button><button type="button" class="causality-chip" data-value="no_se_sabe">No se sabe</button><button type="button" class="causality-chip" data-value="no_aplica">No aplica</button></div></div>
+        </div>
+    </details>
+    <p class="causality-footer-ref">Resultado resumido en la parte superior.</p>
+</div>
+<div id="modResumenCausalidad" title="Resumen de causalidad">
+    <h2 class="nx-tarjeta__titulo">Resumen de causalidad</h2>
+    <div class="resumen-datos">
+        <div class="dato-resumen"><span class="dato-resumen__etiqueta">Fármaco sospechoso</span><span class="dato-resumen__valor" id="fhSeguimientoEaContextoResumen">—</span></div>
+        <div class="dato-resumen"><span class="dato-resumen__etiqueta">Naranjo</span><span class="dato-resumen__valor" id="resumenNaranjo">No evaluado</span></div>
+        <div class="dato-resumen"><span class="dato-resumen__etiqueta">Karch-Lasagna</span><span class="dato-resumen__valor" id="resumenKl">No evaluado</span></div>
+    </div>
+    <div class="nx-formulario"><div class="nx-campo"><label class="nx-campo__etiqueta" for="fhCausalidadFinal">Causalidad final farmacéutica</label><select class="nx-campo__control" id="fhCausalidadFinal"><option value="No evaluada">No evaluada</option><option value="Dudosa / sin relación">Dudosa / sin relación</option><option value="Posible">Posible</option><option value="Probable">Probable</option><option value="Definida">Definida</option><option value="No clasificable">No clasificable</option></select></div></div>
+    <p class="causality-help-text">Puedes apoyarte en Naranjo y Karch-Lasagna para registrar la valoración final.</p>
+</div>
+</section>
+<section class="nx-tarjeta" id="modExportacion">
+    <h2 class="nx-tarjeta__titulo">Exportación</h2>
+    <div id="fhSegEaExportGuardNotice" class="notice-box notice-box--warning hidden" role="alert"><i class="fas fa-exclamation-triangle" aria-hidden="true"></i><span></span></div>
+    <div class="nx-acciones"><button type="button" class="nx-boton nx-boton--secundario" id="fhSegExportTxt"><i class="fas fa-file-alt"></i> Copiar texto JARA</button><button type="button" class="nx-boton nx-boton--secundario" id="fhSegExportBridgeRawBtn"><i class="fas fa-table" aria-hidden="true"></i> Copiar filas Excel FH</button></div>
+    <p data-solo-demo class="search-card__hint">Copia las filas de esta visita (el acto y cada línea revisada) para pegarlas en el libro Excel FH. No guarda ni envía nada. Uso exclusivo con datos sintéticos.</p>
+    <p id="fhSegExportBridgeRawStatus" class="search-card__hint" role="status" aria-live="polite">Estado de la copia: sin preparar.</p>
+</section>
+                </main>
+            </div>
+            <script type="module" src="scripts/farmacia_pautas_catalog.js?v=20261125-xl"></script>
+            <script type="module" src="scripts/farmacia_current_patient_session.js?v=20261125-cip"></script>
+            <script type="module" src="scripts/farmacia_patient_flow_runtime.js?v=20261206-nombre"></script>
+            <script src="modules/cargadorExcel.js?v=20261125-xl" defer></script>
+            <script src="modules/profesionalesPrueba.js?v=20261209-pro" defer></script>
+            <script defer src="scripts/farmacia_modo.js"></script>
+            <script src="scripts/farmacia_selector_profesional.js?v=20261209-pro" defer></script>
+            <script src="modules/catalogoFarmacos.js?v=20261205-uno" defer></script>
+            <script src="modules/buscadorPacientes.js?v=20261206-bp" defer></script>
+            <script type="module" src="scripts/farmacia_common.js?v=20261209-pro"></script>
+
+            <script type="module" src="scripts/farmacia_patient_read_contract_v2.js?v=20260806-patient-read-facade-r1"></script>
+            <script type="module" src="scripts/farmacia_patient_read_facade_v2.js?v=20260806-patient-read-facade-r1"></script>
+            <script type="module" src="scripts/farmacia_validacion_model.js?v=20260612-data-import-a"></script>
+            <script type="module" src="scripts/farmacia_tratamiento_common.js?v=20260614-wo7c2"></script>
+            <script type="module" src="scripts/farmacia_codigos_patologia.js?v=20261205-cie10"></script>
+            <script type="module" src="scripts/farmacia_excel_row_export.js?v=20261205-ses"></script>
+            <script type="module" src="modules/farmacia_export_boundary.js?v=20261206-nombre"></script>
+    <script type="module" src="scripts/farmacia_export_v2_core.js?v=20261206-nombre"></script>
+    <script type="module" src="scripts/farmacia_export_v2_followup_active_lines_adapter.js?v=20261206-nombre"></script>
+    <script type="module" src="scripts/farmacia_export_v2_context.js?v=1.0.0-draft.1"></script>
+    <script type="module" src="modules/hubTools.js?v=20261125-xl"></script>
+    <script src="modules/scoreCalculators.js?v=20261205-cero" defer></script>
+    <script defer src="modules/farmacia_proms_servicio.js?v=20261205-proms"></script>
+    <script type="module" src="modules/farmacia_act_contract.js?v=20261125-xl"></script>
+    <script type="module" src="modules/farmacia_act_payloads.js?v=20261125-xl"></script>
+    <script type="module" src="modules/farmacia_ea_invariants.js?v=20261125-xl"></script>
+    <script type="module" src="scripts/farmacia_bridge_ea_typed_codec.js?v=20261125-xl"></script>
+    <script type="module" src="scripts/farmacia_bridge_raw_ea_v21_core.js?v=20261206-nombre"></script>
+    <script type="module" src="scripts/farmacia_bridge_raw_ea_v21_demo_context.js?v=1.0.0-draft.1"></script>
+    <script type="module" src="scripts/farmacia_bridge_raw_ea_v21_workbook_context.js?v=20261031-ea-v1-demo"></script>
+    <script type="module" src="scripts/farmacia_bridge_raw_ea_v21_followup_adapter.js?v=20261206-nombre"></script>
+    <script type="module" src="scripts/farmacia_seguimiento_ea_causality_state.js?v=20261024-fh-ea03-causality-state"></script>
+    <script type="module" src="modules/cimaSearch.js?v=20261207-lim"></script>
+    <script src="modules/buscadorFarmacos.js?v=20261206-via" defer></script>
+    <script type="module" src="scripts/farmacia_drug_autocomplete.js?v=20261207-bf"></script>
+    <script type="module" src="modules/farmacia_ea_causality_detail.js?v=20261108-ea-causality-detail"></script>
+    <script type="module" src="scripts/farmacia_seguimiento.js?v=20261209-prof"></script>
+        </body>
+        </html>

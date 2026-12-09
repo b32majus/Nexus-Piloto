@@ -1,0 +1,24 @@
+{
+  "profileVersion": "1",
+  "deploymentId": "bad-pilot-01",
+  "siteId": "BAD",
+  "display": {
+    "productName": "NEXus",
+    "siteName": "Hospital de Badajoz"
+  },
+  "persistenceMode": "session-only",
+  "modules": [
+    {
+      "moduleId": "farmacia",
+      "enabled": true,
+      "qualificationState": "QUALIFIED_FOR_SITE",
+      "qualificationEvidence": "Piloto BAD: calificación hospital x módulo pendiente de confirmar por Sil (#724/#725/#726)"
+    },
+    {
+      "moduleId": "reuma",
+      "enabled": true,
+      "qualificationState": "QUALIFIED_FOR_SITE",
+      "qualificationEvidence": "Piloto BAD: calificación hospital x módulo pendiente de confirmar por Sil (#724/#725/#726)"
+    }
+  ]
+}

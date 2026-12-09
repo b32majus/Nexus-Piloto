@@ -1,0 +1,35 @@
+{
+  "readinessVersion": "1",
+  "deploymentId": "bad-pilot-01",
+  "siteId": "BAD",
+  "modules": [
+    {
+      "moduleId": "farmacia",
+      "label": "Farmacia Hospitalaria",
+      "route": "farmacia_index.html",
+      "available": true,
+      "qualificationState": "QUALIFIED_FOR_SITE",
+      "readiness": "demonstrated",
+      "platformCapabilities": [
+        "static-delivery",
+        "session-scoped-state",
+        "offline-capable"
+      ],
+      "release": "4.0.0"
+    },
+    {
+      "moduleId": "reuma",
+      "label": "Hub Clínico Reuma",
+      "route": "reuma_index.html",
+      "available": true,
+      "qualificationState": "QUALIFIED_FOR_SITE",
+      "readiness": "demonstrated",
+      "platformCapabilities": [
+        "static-delivery",
+        "session-scoped-state",
+        "offline-capable"
+      ],
+      "release": "4.0.0"
+    }
+  ]
+}

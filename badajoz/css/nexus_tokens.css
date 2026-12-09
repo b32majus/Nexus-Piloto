@@ -1,0 +1,169 @@
+/*
+ * PROMueve Nexus — variables comunes de diseño (capa nx.tokens).
+ * ADR-010 §2 y DESIGN.md §1. Tramo 1 de #956: solo se declaran; ninguna
+ * pantalla las usa todavía, así que cargar este fichero no cambia el aspecto.
+ * Contrastes calculados (WCAG 2.1) sobre blanco salvo que se indique.
+ * Regla: fuera de este fichero no se escriben colores ni medidas a mano.
+ */
+
+@layer nx.vendor, nx.tokens, nx.base, nx.piezas, modulo;
+
+@layer nx.tokens {
+  :root {
+    /* Marca y acción principal */
+    --nx-color-principal: #3c107c;          /* 13,5: botón principal, enlaces, foco */
+    --nx-color-sobre-principal: #ffffff;
+    --nx-color-marca-verde: #429a37;        /* 3,6: solo marca, nunca en botones */
+
+    /* Acentos de módulo: cabecera, icono y borde; no en botones principales */
+    --nx-color-farmacia: #008777;           /* 4,4 */
+    --nx-color-farmacia-texto: #006b5e;     /* 6,3 */
+    --nx-color-reuma: #dc0182;              /* 4,8 */
+    --nx-color-reuma-texto: #b0016a;        /* 6,9 */
+    --nx-color-derma: #f04e37;              /* 3,6 (aprox.) */
+    --nx-color-derma-texto: #c2361f;        /* 5,5 */
+
+    /* Neutros */
+    --nx-color-fondo: #f6f7f9;
+    --nx-color-superficie: #ffffff;
+    --nx-color-superficie-suave: #eef0f4;
+    --nx-color-texto: #1f2430;              /* 14,5 sobre el fondo */
+    --nx-color-texto-suave: #5a6272;        /* 6,1; 5,7 sobre el fondo */
+    --nx-color-tenue: #8a93a5;              /* 3,1: iconos y bordes; no para texto */
+    --nx-color-borde: #d6dae2;
+
+    /* Estados: solo para correcto, aviso, error e información; nunca solo color */
+    --nx-color-ok: #1b7a3e;                 /* 5,4; 4,8 sobre su fondo */
+    --nx-color-ok-fondo: #e8f5ec;
+    --nx-color-aviso: #8a5300;              /* 6,3; 5,8 sobre su fondo */
+    --nx-color-aviso-fondo: #fdf3e1;
+    --nx-color-error: #a4262c;              /* 7,3; 6,2 sobre su fondo */
+    --nx-color-error-fondo: #fbeaea;
+    --nx-color-info: #1d5fa8;               /* 6,5; 5,6 sobre su fondo */
+    --nx-color-info-fondo: #e8f0fb;
+
+    /* Foco visible (R8) */
+    --nx-foco-color: var(--nx-color-principal);
+    --nx-foco-ancho: 3px;
+    --nx-foco-separacion: 2px;
+
+    /* Tipografía. Inter se guarda dentro de la app en el tramo 2; hasta
+       entonces el navegador usa la letra del sistema de la lista. */
+    --nx-fuente: "Inter", system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --nx-fuente-mono: ui-monospace, "Cascadia Mono", Consolas, "Liberation Mono", monospace;
+    --nx-texto-xs: 0.75rem;
+    --nx-texto-sm: 0.875rem;
+    --nx-texto-base: 1rem;
+    --nx-texto-lg: 1.125rem;
+    --nx-texto-xl: 1.25rem;
+    --nx-texto-2xl: 1.5rem;
+    --nx-texto-3xl: 2rem;
+    --nx-peso-normal: 400;
+    --nx-peso-medio: 500;
+    --nx-peso-semi: 600;
+    --nx-peso-negrita: 700;
+    --nx-interlineado: 1.5;
+    --nx-interlineado-titulo: 1.25;
+
+    /* Redondeo */
+    --nx-radio-sm: 4px;
+    --nx-radio-md: 8px;
+    --nx-radio-lg: 12px;
+    --nx-radio-pildora: 999px;
+
+    /* Espaciado */
+    --nx-espacio-1: 0.25rem;
+    --nx-espacio-2: 0.5rem;
+    --nx-espacio-3: 0.75rem;
+    --nx-espacio-4: 1rem;
+    --nx-espacio-5: 1.5rem;
+    --nx-espacio-6: 2rem;
+    --nx-espacio-7: 3rem;
+
+    /* Sombra */
+    --nx-sombra-sm: 0 1px 2px rgba(31, 36, 48, 0.08);
+    --nx-sombra-md: 0 4px 12px rgba(31, 36, 48, 0.10);
+    --nx-sombra-lg: 0 12px 32px rgba(31, 36, 48, 0.14);
+
+    /* Tramo 4: lo que necesitan las piezas del catálogo (css/nexus_piezas.css) */
+    --nx-color-principal-hover: #2a0b57;    /* 16,4: botón principal al pasar el ratón */
+    --nx-color-principal-suave: #f0ebf7;    /* fondo de botón secundario/discreto al pasar; principal encima 11,5 */
+    --nx-color-error-hover: #851f24;        /* 9,5: botón de peligro al pasar el ratón */
+    --nx-color-velo: rgba(31, 36, 48, 0.55); /* fondo detrás de una ventana modal */
+    --nx-borde-fino: 1px;
+    --nx-borde-medio: 2px;                  /* aro de «cargando» */
+    --nx-borde-grueso: 3px;                 /* pestaña elegida */
+    --nx-borde-acento: 4px;                 /* franja de módulo en tarjeta */
+    --nx-control-alto: 2.5rem;              /* alto mínimo de botón y campo */
+    --nx-control-alto-sm: 2rem;
+    --nx-ancho-pagina: 72rem;
+    --nx-ancho-dialogo: 32rem;
+    --nx-ancho-avisos: 28rem;
+    --nx-ancho-ayuda: 20rem;                /* texto de la ayuda emergente (nx-ayuda) */
+    --nx-ancho-lectura: 70ch;
+    --nx-ancho-tarjeta-min: 18rem;
+    --nx-alto-tabla: 32rem;                 /* tabla con cabecera fija */
+    --nx-capa-avisos: 100;
+    --nx-transicion: 120ms ease-out;
+    --nx-retardo-ayuda: 250ms;              /* la ayuda sigue visible este rato al soltar el botón (dar tiempo a bajar el ratón al texto) */
+    --nx-giro: 0.8s;                        /* una vuelta del aro de «cargando» */
+    --nx-ancho-lateral: 16rem;              /* barra lateral <nx-shell> en escritorio */
+    --nx-ancho-lateral-estrecho: 14.5rem;   /* barra lateral por debajo de 64em */
+    --nx-alto-pantalla: 100vh;              /* barra lateral fija a la altura de la ventana */
+    --nx-icono-ancho: 1.25rem;              /* hueco fijo del icono en los enlaces del menú */
+
+    /* Tramo 6: aplicar la paleta a las pantallas antiguas */
+    --nx-color-ok-borde: #b4dcc1;           /* borde de caja de estado (decorativo, sin contraste exigido) */
+    --nx-color-aviso-borde: #f0d49e;
+    --nx-color-error-borde: #eebcbe;
+    --nx-color-info-borde: #b8cff0;
+    --nx-color-farmacia-suave: #e6f4f1;     /* fondo claro del acento */
+    --nx-color-reuma-suave: #fce7f3;
+    --nx-color-derma-suave: #fdebe8;
+
+    /* Series de gráficos (24-11, Sil): paleta tipo Nature ajustada, común a todas las patologías.
+       Validada: daltonismo entre series vecinas >= 8, visión normal >= 15. Orden fijo, nunca rotar. */
+    --nx-color-serie-1: #34509a;            /* azul marino */
+    --nx-color-serie-2: #e64b35;            /* rojo coral */
+    --nx-color-serie-3: #00a087;            /* verde azulado */
+    --nx-color-serie-4: #d4a017;            /* mostaza: 2,4 sobre blanco, siempre con leyenda */
+    --nx-color-serie-5: #8a63b0;            /* violeta */
+    --nx-color-serie-6: #3a9fc7;            /* azul cielo */
+    /* Actividad de la enfermedad en gráficos (viridis sin el amarillo): Remisión → Alta, se lee en gris */
+    --nx-color-actividad-1: #4ac16d;        /* Remisión */
+    --nx-color-actividad-2: #1f9e89;        /* Baja */
+    --nx-color-actividad-3: #31688e;        /* Moderada */
+    --nx-color-actividad-4: #440154;        /* Alta */
+    /* Homúnculo: dolor, tumefacción y dactilitis; separados también con daltonismo e impresos en gris */
+    --nx-color-nad: #e69a28;                /* con texto oscuro encima (6,7) */
+    --nx-color-nat: #1f5fa3;                /* con texto blanco encima (6,5) */
+    --nx-color-dactilitis: #17806f;         /* con texto blanco encima */
+    --nx-color-serie-sin-dato: var(--nx-color-tenue); /* «No registrado»: siempre gris */
+    --nx-ancho-cifra-min: 10rem;            /* ancho mínimo de una nx-cifra en su fila */
+    --nx-ancho-dato-min: 16rem;             /* ancho mínimo de una columna de datos en nx-solicitud */
+
+    /* Acento del módulo de la página: sale del <nx-shell modulo> que lleve. Sin módulo, el principal. */
+    --nx-color-modulo: var(--nx-color-principal);
+    --nx-color-modulo-texto: var(--nx-color-principal);
+    --nx-color-modulo-suave: var(--nx-color-principal-suave);
+    --nx-color-modulo-borde: color-mix(in srgb, var(--nx-color-modulo) 35%, var(--nx-color-superficie));
+  }
+
+  :root:has(nx-shell[modulo="farmacia"]) {
+    --nx-color-modulo: var(--nx-color-farmacia);
+    --nx-color-modulo-texto: var(--nx-color-farmacia-texto);
+    --nx-color-modulo-suave: var(--nx-color-farmacia-suave);
+  }
+
+  :root:has(nx-shell[modulo="reuma"]) {
+    --nx-color-modulo: var(--nx-color-reuma);
+    --nx-color-modulo-texto: var(--nx-color-reuma-texto);
+    --nx-color-modulo-suave: var(--nx-color-reuma-suave);
+  }
+
+  :root:has(nx-shell[modulo="derma"]) {
+    --nx-color-modulo: var(--nx-color-derma);
+    --nx-color-modulo-texto: var(--nx-color-derma-texto);
+    --nx-color-modulo-suave: var(--nx-color-derma-suave);
+  }
+}

@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://cima.aemps.es; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NEXus — Home</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/nexus_tokens.css?v=20261125-ayuda">
+  <link rel="stylesheet" href="css/nexus_base.css?v=20261122-t7f">
+  <link rel="stylesheet" href="nexus_home.css">
+</head>
+<body>
+  <main id="home-root" class="nexus-home"></main>
+
+  <script src="modules/platform/configuration-repository.js" defer></script>
+  <script src="modules/platform/platform-context.js" defer></script>
+  <script src="modules/home/home-schema-validators.generated.js" defer></script>
+  <script src="modules/home/home-bootstrap.js" defer></script>
+  <script src="modules/home/home-renderer.js" defer></script>
+  <script src="modules/home/home-page.js" defer></script>
+  <script>
+    window.addEventListener('DOMContentLoaded', function () {
+      PromueveHome.Page.start();
+    });
+  </script>
+</body>
+</html>

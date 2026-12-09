@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://cima.aemps.es; object-src 'none'; base-uri 'self'; form-action 'self'">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hub Clínico - Gestionar Profesionales</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="preload" href="vendor/inter/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="vendor/fontawesome/webfonts/fa-solid-900.woff2" as="font" type="font/woff2" crossorigin>
+    <style>@layer nx.vendor, nx.tokens, nx.base, nx.piezas, modulo; @import url("vendor/fontawesome/css/all.min.css?v=6.0.0-beta3") layer(nx.vendor);</style>
+    <link rel="stylesheet" href="css/nexus_tokens.css?v=20261125-ayuda">
+    <link rel="stylesheet" href="css/nexus_base.css?v=20261122-t7f">
+    <link rel="stylesheet" href="css/nexus_piezas.css?v=20261206-bp">
+    <link rel="modulepreload" href="modules/nexus/piezas/nx-shell.js">
+    <link rel="modulepreload" href="modules/nexus/menus.js">
+    <link rel="modulepreload" href="modules/nexus/version.js">
+    <link rel="modulepreload" href="modules/nexus/avisos.js">
+    <link rel="modulepreload" href="modules/nexus/piezas/nx-aviso.js">
+    <link rel="stylesheet" href="style.css?v=20261206-bp">
+</head>
+<body class="nx-pagina">
+    <div class="nx-marco">
+<nx-shell modulo="reuma" raiz="" pagina="manage_professionals.html">
+<p class="nx-profesional"><i class="fas fa-user-circle" aria-hidden="true"></i> <span id="currentProfessional"></span></p>
+<div class="nx-buscador" role="search">
+<div class="nx-campo">
+<label class="nx-campo__etiqueta" for="patientSearch">Buscar paciente</label>
+<input class="nx-campo__control" type="text" id="patientSearch" placeholder="Buscar paciente por ID..." autocomplete="off">
+</div>
+<button type="button" class="nx-boton nx-boton--secundario nx-boton--icono hidden" id="clearPatientSearch" aria-label="Limpiar búsqueda"><i class="fas fa-times-circle" aria-hidden="true"></i></button>
+</div>
+<div class="db-status-indicator db-status-indicator--empty" id="dbStatusIndicator" role="status" title="Clic para cargar/recargar BD">
+                <i class="fas fa-database db-status-indicator__icon" id="dbStatusIcon"></i>
+                <div class="db-status-indicator__text">
+                    <span class="db-status-indicator__label" id="dbStatusLabel">BD no cargada</span>
+                    <span class="db-status-indicator__time" id="dbStatusTime"></span>
+                </div>
+            </div>
+</nx-shell>
+<script type="module" async src="modules/nexus/piezas/nx-shell.js"></script>
+        <main class="nx-marco__contenido">
+            <header class="nx-cabecera">
+                <div>
+                    <p class="nx-cabecera__ruta">Reumatología · Gestión de acceso</p>
+                    <h1 class="nx-cabecera__titulo">Profesionales</h1>
+                    <p class="nx-cabecera__texto">Administra el listado de profesionales que pueden iniciar sesión y firmar registros clínicos dentro del Hub.</p>
+                </div>
+                <p class="nx-cabecera__estado">Perfiles activos: <span class="nx-etiqueta" id="recordsCount">0</span></p>
+            </header>
+
+            <div class="nx-rejilla">
+                <section class="nx-tarjeta" aria-labelledby="altaProfesionalTitulo">
+                    <header class="nx-tarjeta__cabecera">
+                        <h2 id="altaProfesionalTitulo" class="nx-tarjeta__titulo">Añadir profesional</h2>
+                        <p class="nx-tarjeta__subtitulo">Añade nombre completo y rol para que el perfil quede disponible en la selección de sesión y en la trazabilidad de visitas.</p>
+                    </header>
+                    <div class="nx-tarjeta__cuerpo">
+                        <form id="addForm" class="nx-formulario">
+                            <div class="nx-campo">
+                                <label class="nx-campo__etiqueta" for="professionalName">Nombre del profesional <span class="nx-campo__obligatorio">(obligatorio)</span></label>
+                                <input type="text" id="professionalName" class="nx-campo__control" placeholder="Ej: Eugenio Chamizo" required>
+                            </div>
+                            <div class="nx-campo">
+                                <label class="nx-campo__etiqueta" for="professionalRole">Cargo o rol <span class="nx-campo__obligatorio">(obligatorio)</span></label>
+                                <input type="text" id="professionalRole" class="nx-campo__control" placeholder="Ej: Reumatólogo/a" required aria-describedby="professionalRoleAyuda">
+                                <p class="nx-campo__ayuda" id="professionalRoleAyuda">Se mostrará en la tabla de gestión y en la lista exportable.</p>
+                            </div>
+                            <div>
+                                <button type="submit" class="nx-boton nx-boton--principal"><i class="fas fa-plus" aria-hidden="true"></i> Añadir profesional</button>
+                            </div>
+                        </form>
+                    </div>
+                </section>
+
+                <section class="nx-tarjeta" aria-labelledby="directorioTitulo">
+                    <header class="nx-tarjeta__cabecera">
+                        <h2 id="directorioTitulo" class="nx-tarjeta__titulo">Directorio actual <span class="nx-etiqueta" id="tableCount">0</span></h2>
+                        <p class="nx-tarjeta__subtitulo">Consulta el listado disponible, elimina duplicados o perfiles obsoletos y copia la relación completa.</p>
+                    </header>
+                    <div class="nx-tarjeta__cuerpo">
+                        <p class="nx-campo__ayuda" id="tableSummary">Sin profesionales cargados.</p>
+                        <div class="nx-tabla-marco" role="region" aria-labelledby="directorioTitulo" tabindex="0">
+                            <table id="listTable" class="nx-tabla">
+                                <caption class="nx-solo-lector">Profesionales con acceso al Hub</caption>
+                                <thead>
+                                    <tr>
+                                        <th scope="col">Nombre</th>
+                                        <th scope="col">Cargo</th>
+                                        <th scope="col">Acción</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="listBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <footer class="nx-tarjeta__pie">
+                        <button id="copyToClipboardBtn" class="nx-boton nx-boton--secundario" type="button"><i class="fas fa-copy" aria-hidden="true"></i> Copiar lista al portapapeles</button>
+                    </footer>
+                </section>
+            </div>
+        </main>
+    </div>
+    <!-- Scripts al final: en <head> bloqueaban el pintado de toda la página (~1 s más que Farmacia, Sil 21-11). -->
+    <script src="modules/cargadorExcel.js?v=20261125-xl" defer></script>
+    <script src="modules/hubTools.js?v=20261125-xl" defer></script>
+    <script src="modules/utils.js?v=20261124-col" defer></script>
+    <script src="modules/customSelect.js?v=20261125-xl" defer></script>
+    <script src="modules/fieldNormalizer.js?v=20261205-edadbasfi" defer></script>
+    <script src="modules/mockPatients.js?v=20260306l" defer></script>
+    <script src="modules/profesionalesPrueba.js?v=20261209-pro" defer></script>
+    <script src="modules/dataManager.js?v=20261209-pro" defer></script>
+    <script src="scripts/farmacia_codigos_patologia.js?v=20261205-cie10" defer></script>
+    <script src="modules/exportManager.js?v=20261207-cm" defer></script>
+    <script src="modules/buscadorPacientes.js?v=20261206-bp" defer></script>
+    <script src="script.js?v=20261206-bp" defer></script>
+    <script src="scripts/script_manage_professionals.js?v=20260307a" defer></script>
+</body>
+</html>
